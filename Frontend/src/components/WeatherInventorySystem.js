@@ -1,18 +1,20 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
+import { useNavigate, useLocation } from 'react-router-dom';
 import {
     Sun, Cloud, CloudRain, CloudSnow, Eye,
     Package, TrendingUp, TrendingDown, AlertTriangle,
     Search, Filter, Plus, MoreVertical, Bell,
-    Home, BarChart3, Settings, Users, LogOut
+    Home, BarChart3, Settings as SettingsIcon, Users, LogOut
 } from 'lucide-react';
 
-import React, { useState, useEffect } from 'react';
-import {
-    Sun, Cloud, CloudRain, CloudSnow, Eye,
-    Package, TrendingUp, TrendingDown, AlertTriangle,
-    Search, Filter, Plus, MoreVertical, Bell,
-    Home, BarChart3, Settings, Users, LogOut
-} from 'lucide-react';
+import SuppliersManagement from './SuppliersManagement';
+import LiquidationForm from './LiquidationForm';
+import ReimbursementForm from './ReimbursementForm';
+import CashAdvanceForm from './CashAdvanceForm';
+import PurchaseOrderForm from './PurchaseOrderForm';
+import PurchaseOrders from './PurchaseOrders';
+import UserManagement from './UserManagement';
+import Settings from './Settings';
 
 const WeatherInventorySystem = () => {
     const [activeTab, setActiveTab] = useState('dashboard');
@@ -22,6 +24,24 @@ const WeatherInventorySystem = () => {
     const [inventoryData, setInventoryData] = useState([]);
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState(null);
+    const [isModalOpen, setIsModalOpen] = useState(false);
+    const [modalMode, setModalMode] = useState('add');
+    const [selectedAsset, setSelectedAsset] = useState(null);
+    const [formData, setFormData] = useState({
+        name: '',
+        model: '',
+        description: '',
+        category: '',
+        cabinet: '',
+        stock: 0,
+        reorderPoint: 0,
+        supplier: '',
+        weather: 'sunny',
+        demand: 'warm',
+        deploymentDate: '',
+        retirementDate: '',
+        image: '📦'
+    });
 
     useEffect(() => {
         const fetchAssets = async () => {
@@ -282,7 +302,7 @@ const WeatherInventorySystem = () => {
         };
 
         const SummaryCard = ({ title, value, description, alertMessage, alertCondition, valueClassName, icon, cardColor }) => (
-            <div className={`bg-gradient-to-br ${cardColor || 'from-blue-50 to-blue-100'} p-6 rounded-2xl shadow-xl hover:shadow-2xl transform hover:scale-105 transition-all duration-300 flex-1 min-w-[280px] border border-white border-opacity-20`}>
+            <div className={`bg-gradient-to-br ${cardColor || 'from-blue-50 to-blue-100'} p-6 rounded-2xl shadow-xl flex-1 min-w-[280px] border border-white border-opacity-20`}>
                 <div className="flex items-start justify-between mb-4">
                     <div className={`p-3 rounded-xl ${cardColor?.includes('blue') ? 'bg-blue-500' : cardColor?.includes('green') ? 'bg-green-500' : cardColor?.includes('yellow') ? 'bg-yellow-500' : cardColor?.includes('red') ? 'bg-red-500' : 'bg-purple-500'} bg-opacity-20`}>
                         {icon}
@@ -354,7 +374,7 @@ const WeatherInventorySystem = () => {
                             alertCondition={summaryStats.dueForMaintenance > 20}
                             alertMessage="Maintenance due exceeds 20 devices"
                             description="Devices requiring attention"
-                            icon={<Settings className="w-8 h-8 text-yellow-600" />}
+                            icon={<SettingsIcon className="w-8 h-8 text-yellow-600" />}
                             cardColor="from-yellow-50 to-yellow-100"
                         />
                         <SummaryCard
@@ -467,7 +487,7 @@ const WeatherInventorySystem = () => {
                             <span>Generate Report</span>
                         </button>
                         <button className="flex items-center space-x-2 bg-yellow-500 hover:bg-yellow-600 text-white px-4 py-3 rounded-lg shadow-md transition">
-                            <Settings className="w-5 h-5" />
+                            <SettingsIcon className="w-5 h-5" />
                             <span>Schedule Calibration</span>
                         </button>
                     </div>
@@ -480,18 +500,17 @@ const WeatherInventorySystem = () => {
         <div className={`${sidebarMinimized ? 'w-16' : 'w-64'} bg-white shadow-lg h-screen fixed left-0 top-0 z-50 transition-all duration-300`}>
             <div className="p-4 flex flex-col h-full">
                 <div className="flex items-center space-x-3 mb-8">
-                    <div
-                        className={`${sidebarMinimized ? 'w-10 h-10 cursor-pointer' : 'w-16 h-16'} rounded-lg bg-blue-500 flex items-center justify-center text-white font-bold text-2xl transition-all duration-300`}
+                    <img
+                        src="/wehlo-logo.png"
+                        alt="Wehlo Logo"
+                        className={`${sidebarMinimized ? 'w-10 h-10 cursor-pointer' : 'w-12 h-12'} object-contain transition-all duration-300`}
                         onClick={() => {
                             if (sidebarMinimized) setSidebarMinimized(false);
                         }}
-                    >
-                        W
-                    </div>
+                    />
                     {!sidebarMinimized && (
                         <div>
-                            <h1 className="text-xl font-bold text-gray-800">WEHLO</h1>
-                            <p className="text-sm text-gray-500">Inventory System</p>
+                            <h1 className="text-xl font-bold text-gray-800">Wehlo Inventory System</h1>
                         </div>
                     )}
                     {!sidebarMinimized && (
@@ -628,7 +647,7 @@ const WeatherInventorySystem = () => {
                             : 'text-gray-700 hover:bg-gray-100'
                             }`}
                     >
-                        <Settings className="w-5 h-5" />
+                        <SettingsIcon className="w-5 h-5" />
                         {!sidebarMinimized && <span>Settings</span>}
                     </button>
                 </nav>
@@ -669,160 +688,121 @@ const WeatherInventorySystem = () => {
                     </button>
                 </div>
             </div>
-            );
+        </div>
+    );
 
     // Filter inventory data based on search term
     const filteredInventoryData = inventoryData.filter(item =>
-            item.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-            item.model.toLowerCase().includes(searchTerm.toLowerCase()) ||
-            item.category.toLowerCase().includes(searchTerm.toLowerCase()) ||
-            item.supplier.toLowerCase().includes(searchTerm.toLowerCase())
-            );
+        item.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
+        item.model.toLowerCase().includes(searchTerm.toLowerCase()) ||
+        item.category.toLowerCase().includes(searchTerm.toLowerCase()) ||
+        item.supplier.toLowerCase().includes(searchTerm.toLowerCase())
+    );
 
-            return (
-            <div className="min-h-screen bg-gray-50">
-                <Sidebar />
-                <Header />
+    return (
+        <div className="min-h-screen bg-gray-50">
+            <Sidebar />
+            <Header />
 
-                <main className={`${sidebarMinimized ? 'ml-16' : 'ml-64'} p-6 transition-all duration-300`}>
-                    {activeTab === 'dashboard' && <WehloDashboard />}
+            <main className={`${sidebarMinimized ? 'ml-16' : 'ml-64'} p-6 transition-all duration-300`}>
+                {activeTab === 'dashboard' && <WehloDashboard />}
 
-                    {activeTab === 'asset' && (
-                        <div className="p-4">
-                            <h2 className="text-2xl font-bold text-gray-800 mb-4 flex justify-between items-center">
-                                Asset Management
-                                <button className="flex items-center space-x-2 bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg shadow-md transition">
-                                    <Plus className="w-5 h-5" />
-                                    <span>Add Asset</span>
-                                </button>
-                            </h2>
-                            <div className="overflow-x-auto">
-                                <table className="min-w-full divide-y divide-gray-200 border border-gray-300 rounded-lg shadow-md">
-                                    <thead className="bg-gradient-to-r from-blue-500 to-purple-600 text-white">
-                                        <tr>
-                                            <th className="px-6 py-3 text-left text-xs font-semibold uppercase tracking-wider">Model/Serial Number</th>
-                                            <th className="px-6 py-3 text-left text-xs font-semibold uppercase tracking-wider">Asset</th>
-                                            <th className="px-6 py-3 text-left text-xs font-semibold uppercase tracking-wider">Description</th>
-                                            <th className="px-6 py-3 text-left text-xs font-semibold uppercase tracking-wider">Cabinet</th>
-                                            <th className="px-6 py-3 text-left text-xs font-semibold uppercase tracking-wider">Stock Status</th>
-                                            <th className="px-6 py-3 text-left text-xs font-semibold uppercase tracking-wider">Current Stock</th>
-                                            <th className="px-6 py-3 text-left text-xs font-semibold uppercase tracking-wider">Supplier</th>
-                                            <th className="px-6 py-3 text-left text-xs font-semibold uppercase tracking-wider">Updated By</th>
-                                            <th className="px-6 py-3 text-left text-xs font-semibold uppercase tracking-wider">Last Updated</th>
-                                            <th className="px-6 py-3 text-center text-xs font-semibold uppercase tracking-wider">Actions</th>
+                {activeTab === 'asset' && (
+                    <div className="p-4">
+                        <h2 className="text-2xl font-bold text-gray-800 mb-4 flex justify-between items-center">
+                            Asset Management
+                            <button className="flex items-center space-x-2 bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg shadow-md transition">
+                                <Plus className="w-5 h-5" />
+                                <span>Add Asset</span>
+                            </button>
+                        </h2>
+                        <div className="overflow-x-auto">
+                            <table className="min-w-full divide-y divide-gray-200 border border-gray-300 rounded-lg shadow-md">
+                                <thead className="bg-gradient-to-r from-blue-500 to-purple-600 text-white">
+                                    <tr>
+                                        <th className="px-6 py-3 text-left text-xs font-semibold uppercase tracking-wider">Model/Serial Number</th>
+                                        <th className="px-6 py-3 text-left text-xs font-semibold uppercase tracking-wider">Asset</th>
+                                        <th className="px-6 py-3 text-left text-xs font-semibold uppercase tracking-wider">Description</th>
+                                        <th className="px-6 py-3 text-left text-xs font-semibold uppercase tracking-wider">Cabinet</th>
+                                        <th className="px-6 py-3 text-left text-xs font-semibold uppercase tracking-wider">Stock Status</th>
+                                        <th className="px-6 py-3 text-left text-xs font-semibold uppercase tracking-wider">Current Stock</th>
+                                        <th className="px-6 py-3 text-left text-xs font-semibold uppercase tracking-wider">Supplier</th>
+                                        <th className="px-6 py-3 text-left text-xs font-semibold uppercase tracking-wider">Updated By</th>
+                                        <th className="px-6 py-3 text-left text-xs font-semibold uppercase tracking-wider">Last Updated</th>
+                                        <th className="px-6 py-3 text-center text-xs font-semibold uppercase tracking-wider">Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody className="bg-white divide-y divide-gray-200">
+                                    {filteredInventoryData.map(item => (
+                                        <tr key={item.id} className="hover:bg-gray-100 transition-colors duration-200">
+                                            <td className="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">{item.model}</td>
+                                            <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-700">{item.itemSensor}</td>
+                                            <td className="px-6 py-4 text-sm text-gray-700 max-w-xs truncate">{item.description}</td>
+                                            <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-700">{item.cabinet}</td>
+                                            <td className="px-6 py-4 whitespace-nowrap text-sm">
+                                                {item.stock > item.reorderPoint ? (
+                                                    <span className="inline-block px-2 py-1 text-xs font-semibold rounded-full bg-green-100 text-green-800">In Stock</span>
+                                                ) : item.stock === 0 ? (
+                                                    <span className="inline-block px-2 py-1 text-xs font-semibold rounded-full bg-red-100 text-red-800">Out of Stock</span>
+                                                ) : (
+                                                    <span className="inline-block px-2 py-1 text-xs font-semibold rounded-full bg-yellow-100 text-yellow-800">Low Stock</span>
+                                                )}
+                                            </td>
+                                            <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">{item.stock}</td>
+                                            <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">{item.supplier}</td>
+                                            <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">{item.updatedBy}</td>
+                                            <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">{item.lastUpdated}</td>
+                                            <td className="px-6 py-4 whitespace-nowrap text-center text-sm space-x-2">
+                                                <button className="text-blue-600 hover:text-blue-900 font-semibold px-2 py-1 rounded hover:bg-blue-50">Edit</button>
+                                                <button className="text-red-600 hover:text-red-900 font-semibold px-2 py-1 rounded hover:bg-red-50">Delete</button>
+                                            </td>
                                         </tr>
-                                    </thead>
-                                    <tbody className="bg-white divide-y divide-gray-200">
-                                        {filteredInventoryData.map(item => (
-                                            <tr key={item.id} className="hover:bg-gray-100 transition-colors duration-200">
-                                                <td className="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">{item.model}</td>
-                                                <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-700">{item.itemSensor}</td>
-                                                <td className="px-6 py-4 text-sm text-gray-700 max-w-xs truncate">{item.description}</td>
-                                                <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-700">{item.cabinet}</td>
-                                                <td className="px-6 py-4 whitespace-nowrap text-sm">
-                                                    {item.stock > item.reorderPoint ? (
-                                                        <span className="inline-block px-2 py-1 text-xs font-semibold rounded-full bg-green-100 text-green-800">In Stock</span>
-                                                    ) : item.stock === 0 ? (
-                                                        <span className="inline-block px-2 py-1 text-xs font-semibold rounded-full bg-red-100 text-red-800">Out of Stock</span>
-                                                    ) : (
-                                                        <span className="inline-block px-2 py-1 text-xs font-semibold rounded-full bg-yellow-100 text-yellow-800">Low Stock</span>
-                                                    )}
-                                                </td>
-                                                <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">{item.stock}</td>
-                                                <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">{item.supplier}</td>
-                                                <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">{item.updatedBy}</td>
-                                                <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">{item.lastUpdated}</td>
-                                                <td className="px-6 py-4 whitespace-nowrap text-center text-sm space-x-2">
-                                                    <button className="text-blue-600 hover:text-blue-900 font-semibold px-2 py-1 rounded hover:bg-blue-50">Edit</button>
-                                                    <button className="text-red-600 hover:text-red-900 font-semibold px-2 py-1 rounded hover:bg-red-50">Delete</button>
-                                                </td>
-                                            </tr>
-                                        ))}
-                                    </tbody>
-                                </table>
+                                    ))}
+                                </tbody>
+                            </table>
+                        </div>
+                        {filteredInventoryData.length === 0 && (
+                            <div className="text-center py-8">
+                                <p className="text-gray-500">No assets found matching your search criteria.</p>
                             </div>
-                            {filteredInventoryData.length === 0 && (
-                                <div className="text-center py-8">
-                                    <p className="text-gray-500">No assets found matching your search criteria.</p>
-                                </div>
-                            )}
-                        </div>
-                    )}
+                        )}
+                    </div>
+                )}
 
-                    {activeTab === 'suppliers' && (
-                        <div className="text-center py-12">
-                            <Package className="w-16 h-16 text-gray-400 mx-auto mb-4" />
-                            <h2 className="text-2xl font-bold text-gray-800 mb-2">Supplier Management</h2>
-                            <p className="text-gray-600">Manage suppliers and related information</p>
-                        </div>
-                    )}
+                {activeTab === 'suppliers' && (
+                    <SuppliersManagement />
+                )}
 
-                    {activeTab === 'forms' && (
-                        <div className="text-center py-12">
-                            <Filter className="w-16 h-16 text-gray-400 mx-auto mb-4" />
-                            <h2 className="text-2xl font-bold text-gray-800 mb-2">Forms</h2>
-                            <p className="text-gray-600">Manage and submit various forms</p>
-                        </div>
-                    )}
+                {activeTab === 'liquidationForm' && (
+                    <LiquidationForm />
+                )}
 
-                    {activeTab === 'liquidationForm' && (
-                        <div className="text-center py-12">
-                            <Filter className="w-16 h-16 text-gray-400 mx-auto mb-4" />
-                            <h2 className="text-2xl font-bold text-gray-800 mb-2">Liquidation Form</h2>
-                            <p className="text-gray-600">Manage and submit liquidation forms</p>
-                        </div>
-                    )}
+                {activeTab === 'reimbursementForm' && (
+                    <ReimbursementForm />
+                )}
 
-                    {activeTab === 'reimbursementForm' && (
-                        <div className="text-center py-12">
-                            <Filter className="w-16 h-16 text-gray-400 mx-auto mb-4" />
-                            <h2 className="text-2xl font-bold text-gray-800 mb-2">Reimbursement Form</h2>
-                            <p className="text-gray-600">Manage and submit reimbursement forms</p>
-                        </div>
-                    )}
+                {activeTab === 'cashAdvanceForm' && (
+                    <CashAdvanceForm />
+                )}
 
-                    {activeTab === 'cashAdvanceForm' && (
-                        <div className="text-center py-12">
-                            <Filter className="w-16 h-16 text-gray-400 mx-auto mb-4" />
-                            <h2 className="text-2xl font-bold text-gray-800 mb-2">Cash Advance Form</h2>
-                            <p className="text-gray-600">Manage and submit cash advance forms</p>
-                        </div>
-                    )}
+                {activeTab === 'purchaseOrderForm' && (
+                    <PurchaseOrderForm />
+                )}
 
-                    {activeTab === 'purchaseOrderForm' && (
-                        <div className="text-center py-12">
-                            <Filter className="w-16 h-16 text-gray-400 mx-auto mb-4" />
-                            <h2 className="text-2xl font-bold text-gray-800 mb-2">Purchase Order Form</h2>
-                            <p className="text-gray-600">Manage and submit purchase order forms</p>
-                        </div>
-                    )}
+                {activeTab === 'purchaseOrders' && (
+                    <PurchaseOrders />
+                )}
 
-                    {activeTab === 'purchaseOrders' && (
-                        <div className="text-center py-12">
-                            <TrendingUp className="w-16 h-16 text-gray-400 mx-auto mb-4" />
-                            <h2 className="text-2xl font-bold text-gray-800 mb-2">Purchase Orders</h2>
-                            <p className="text-gray-600">Manage purchase orders and track status</p>
-                        </div>
-                    )}
+                {activeTab === 'userManagement' && (
+                    <UserManagement />
+                )}
 
-                    {activeTab === 'userManagement' && (
-                        <div className="text-center py-12">
-                            <Users className="w-16 h-16 text-gray-400 mx-auto mb-4" />
-                            <h2 className="text-2xl font-bold text-gray-800 mb-2">User Management</h2>
-                            <p className="text-gray-600">Manage user accounts and permissions</p>
-                        </div>
-                    )}
-
-                    {activeTab === 'settings' && (
-                        <div className="text-center py-12">
-                            <Settings className="w-16 h-16 text-gray-400 mx-auto mb-4" />
-                            <h2 className="text-2xl font-bold text-gray-800 mb-2">System Settings</h2>
-                            <p className="text-gray-600">Configure your weather-themed inventory system</p>
-                        </div>
-                    )}
-                </main>
-            </div>
-            );
+                {activeTab === 'settings' && (
+                    <Settings />
+                )}
+            </main>
+        </div>
+    );
 };
 
-            export default WeatherInventorySystem;
+export default WeatherInventorySystem;
