@@ -82,7 +82,7 @@ const WehloDashboard = ({ inventoryData }) => {
 
     // Placeholder for Map Overview (could be replaced with a real map component)
     const MapOverview = () => (
-        <div className="border rounded-lg p-4 h-64 bg-gray-100 flex items-center justify-center text-gray-500">
+        <div className="border rounded-lg p-4 h-64 bg-gray-100 dark:bg-gray-800 flex items-center justify-center text-gray-500 dark:text-gray-400">
             Interactive GIS Map Placeholder
         </div>
     );
@@ -145,12 +145,12 @@ const WehloDashboard = ({ inventoryData }) => {
     };
 
     const SummaryCard = ({ title, value, description, alertMessage, alertCondition, valueClassName }) => (
-        <div className="bg-white bg-opacity-90 backdrop-filter backdrop-blur-lg p-6 rounded-xl shadow-lg flex flex-col justify-between items-center space-y-4 border-l-8 border-[#FF8A65] flex-1 text-center md:text-left min-w-[220px]">
+        <div className="bg-white dark:bg-gray-900 bg-opacity-90 backdrop-filter backdrop-blur-lg p-6 rounded-xl shadow-lg flex flex-col justify-between items-center space-y-4 border-l-8 border-[#FF8A65] flex-1 text-center md:text-left min-w-[220px]">
             <h2 className="text-2xl font-bold mb-3 text-[#FF8A65] tracking-wide flex items-center space-x-2">
                 <span>{title}</span>
             </h2>
             <p className={`text-5xl font-extrabold ${valueClassName || 'text-[#FF8A65]'}`}>{value}</p>
-            {description && <p className="text-lg text-gray-700 mt-2">{description}</p>}
+            {description && <p className="text-lg text-gray-700 dark:text-gray-300 mt-2">{description}</p>}
             {alertCondition && alertMessage && (
                 <p className="text-red-700 font-semibold mt-2">{alertMessage}</p>
             )}

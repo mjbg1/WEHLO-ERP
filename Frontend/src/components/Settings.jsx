@@ -1,14 +1,16 @@
-import React, { useState } from 'react';
+import React from 'react';
 import { Settings as SettingsIcon, Bell, Shield, Palette, User, Mail } from 'lucide-react';
+import { useTheme } from '../hooks/useTheme';
 
 const Settings = () => {
-    const [settings, setSettings] = useState({
+    const [theme, setTheme] = useTheme();
+
+    const [settings, setSettings] = React.useState({
         notifications: {
             email: true,
             push: false,
             sms: false
         },
-        theme: 'light',
         language: 'en',
         timezone: 'UTC',
         dateFormat: 'MM/DD/YYYY',
@@ -35,10 +37,10 @@ const Settings = () => {
 
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
                 {/* Notifications Settings */}
-                <div className="bg-white rounded-lg shadow-md p-6">
+                <div className="bg-white dark:bg-gray-800 rounded-lg shadow-md p-6">
                     <div className="flex items-center mb-4">
                         <Bell className="w-5 h-5 text-blue-600 mr-2" />
-                        <h3 className="text-lg font-semibold text-gray-800">Notifications</h3>
+                        <h3 className="text-lg font-semibold text-gray-800 dark:text-white">Notifications</h3>
                     </div>
 
                     <div className="space-y-4">
@@ -85,8 +87,8 @@ const Settings = () => {
                         <div>
                             <label className="block text-sm font-medium text-gray-700 mb-2">Theme</label>
                             <select
-                                value={settings.theme}
-                                onChange={(e) => setSettings(prev => ({ ...prev, theme: e.target.value }))}
+                                value={theme}
+                                onChange={(e) => setTheme(e.target.value)}
                                 className="w-full border border-gray-300 rounded-md p-2"
                             >
                                 <option value="light">Light</option>

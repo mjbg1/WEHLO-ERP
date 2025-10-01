@@ -1,0 +1,76 @@
+import { Settings as SettingsIcon, Bell, Shield, Palette, User, Mail } from 'lucide-react';
+
+const Settings = () => {
+    const [settings, setSettings] = useState({
+        notifications: {
+            email: true,
+            push: false,
+            sms: false
+        },
+        theme: 'light',
+        language: 'en',
+        timezone: 'UTC',
+        dateFormat: 'MM/DD/YYYY',
+        currency: 'USD'
+    });
+
+    const handleSettingChange = (category, key, value) => {
+        setSettings(prev => ({
+            ...prev,
+            [category]: {
+                ...prev[category],
+                [key]: value
+            }
+        }));
+    };
+=======
+import React from 'react';
+import { Settings as SettingsIcon, Bell, Shield, Palette, User, Mail } from 'lucide-react';
+import { useTheme } from '../hooks/useTheme';
+
+const Settings = () => {
+    const [theme, setTheme] = useTheme();
+
+    const [settings, setSettings] = React.useState({
+        notifications: {
+            email: true,
+            push: false,
+            sms: false
+        },
+        language: 'en',
+        timezone: 'UTC',
+        dateFormat: 'MM/DD/YYYY',
+        currency: 'USD'
+    });
+
+    const handleSettingChange = (category, key, value) => {
+        setSettings(prev => ({
+            ...prev,
+            [category]: {
+                ...prev[category],
+                [key]: value
+            }
+        }));
+    };
+>>>>>>> REPLACE
+
+<<<<<<< SEARCH
+                            <select
+                                value={settings.theme}
+                                onChange={(e) => setSettings(prev => ({ ...prev, theme: e.target.value }))}
+                                className="w-full border border-gray-300 rounded-md p-2"
+                            >
+                                <option value="light">Light</option>
+                                <option value="dark">Dark</option>
+                                <option value="auto">Auto</option>
+                            </select>
+=======
+                            <select
+                                value={theme}
+                                onChange={(e) => setTheme(e.target.value)}
+                                className="w-full border border-gray-300 rounded-md p-2"
+                            >
+                                <option value="light">Light</option>
+                                <option value="dark">Dark</option>
+                                <option value="auto">Auto</option>
+                            </select>

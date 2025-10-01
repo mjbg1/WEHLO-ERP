@@ -1,0 +1,59 @@
+1. Update Frontend/src/index.css to apply exact dark background color globally:
+
+/* index.css */
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+body {
+  background-color: white;
+  color: black;
+  margin: 0;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen',
+    'Ubuntu', 'Cantarell', 'Fira Sans', 'Droid Sans', 'Helvetica Neue',
+    sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+.dark body {
+  background-color: #121212; /* or #1A1A1A */
+  color: white;
+}
+
+2. Confirm useTheme hook toggles "dark" class on root element (html):
+
+/* useTheme.js */
+useEffect(() => {
+  const root = window.document.documentElement;
+  if (theme === 'dark') {
+    root.classList.add('dark');
+  } else {
+    root.classList.remove('dark');
+  }
+  localStorage.setItem('app-theme', theme);
+}, [theme]);
+
+3. In Settings.jsx, use the useTheme hook to toggle theme globally:
+
+import { useTheme } from '../hooks/useTheme';
+
+const Settings = () => {
+  const [theme, setTheme] = useTheme();
+
+  return (
+    <select value={theme} onChange={(e) => setTheme(e.target.value)}>
+      <option value="light">Light</option>
+      <option value="dark">Dark</option>
+      <option value="auto">Auto</option>
+    </select>
+  );
+};
+
+This setup ensures that when the user selects Dark mode, the "dark" class is added to the root element, triggering the CSS to change the background color globally to the specified dark gray and text to white.
+
+When Light mode is selected, the "dark" class is removed, reverting the background to white.
+
+The change applies globally across the entire app.
+
+Please let me know if you want me to apply these exact changes or if you want me to create a pull request with these updates.

@@ -199,11 +199,11 @@ const Dashboard = ({ inventoryData = [], ordersData = [], userData = [] }) => {
 
     // Metric Card Component
     const MetricCard = ({ title, value, icon, color, trend }) => (
-        <div className={`bg-white rounded-lg shadow-md p-6 border-l-4 ${color}`}>
+        <div className={`bg-white dark:bg-gray-900 rounded-lg shadow-md p-6 border-l-4 ${color}`}>
             <div className="flex items-center justify-between">
                 <div>
-                    <p className="text-sm font-medium text-gray-600">{title}</p>
-                    <p className="text-2xl font-bold text-gray-900">{value}</p>
+                    <p className="text-sm font-medium text-gray-600 dark:text-gray-300">{title}</p>
+                    <p className="text-2xl font-bold text-gray-900 dark:text-white">{value}</p>
                     {trend && (
                         <p className={`text-sm ${trend > 0 ? 'text-green-600' : 'text-red-600'}`}>
                             {trend > 0 ? '↑' : '↓'} {Math.abs(trend)}%
@@ -219,8 +219,8 @@ const Dashboard = ({ inventoryData = [], ordersData = [], userData = [] }) => {
 
     // Chart Component
     const Chart = ({ data, title, type }) => (
-        <div className="bg-white rounded-lg shadow-md p-6">
-            <h3 className="text-lg font-semibold mb-4">{title}</h3>
+        <div className="bg-white dark:bg-gray-900 rounded-lg shadow-md p-6">
+            <h3 className="text-lg font-semibold mb-4 text-gray-900 dark:text-white">{title}</h3>
             <div className="h-64">
                 {type === 'bar' ? (
                     <div className="flex items-end space-x-2 h-full">
@@ -238,8 +238,8 @@ const Dashboard = ({ inventoryData = [], ordersData = [], userData = [] }) => {
                     <div className="space-y-2">
                         {data.map((item, index) => (
                             <div key={index} className="flex justify-between items-center">
-                                <span className="text-sm">{item.name}</span>
-                                <span className="text-sm font-semibold">{item.value}</span>
+                                <span className="text-sm text-gray-900 dark:text-white">{item.name}</span>
+                                <span className="text-sm font-semibold text-gray-900 dark:text-white">{item.value}</span>
                             </div>
                         ))}
                     </div>
@@ -283,13 +283,13 @@ const Dashboard = ({ inventoryData = [], ordersData = [], userData = [] }) => {
         <div className="min-h-screen bg-gray-50 p-6">
             <div className="max-w-7xl mx-auto">
                 {/* Header */}
-                <div className="mb-8">
-                    <h1 className="text-3xl font-bold text-gray-900 flex items-center">
-                        <Home className="w-8 h-8 mr-2" />
-                        🏠 Dashboard
-                    </h1>
-                    <p className="text-gray-600 mt-2">Comprehensive inventory management overview</p>
-                </div>
+            <div className="mb-8">
+                <h1 className="text-3xl font-bold text-gray-900 dark:text-white flex items-center">
+                    <Home className="w-8 h-8 mr-2" />
+                    🏠 Dashboard
+                </h1>
+                <p className="text-gray-600 dark:text-gray-300 mt-2">Comprehensive inventory management overview</p>
+            </div>
 
                 {/* Overview Metrics */}
                 <section className="mb-8">
