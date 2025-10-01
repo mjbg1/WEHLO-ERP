@@ -4,7 +4,7 @@ import {
     Sun, Cloud, CloudRain, CloudSnow, Eye,
     Package, TrendingUp, TrendingDown, AlertTriangle,
     Search, Filter, Plus, MoreVertical, Bell,
-    Home, BarChart3, Settings as SettingsIcon, Users, LogOut
+    BarChart3, Settings as SettingsIcon, Users, LogOut, Home
 } from 'lucide-react';
 import { useTheme } from '../hooks/useTheme';
 
@@ -16,9 +16,10 @@ import PurchaseOrderForm from './PurchaseOrderForm';
 import PurchaseOrders from './PurchaseOrders';
 import UserManagement from './UserManagement';
 import Settings from './Settings';
+import AssetManagementDashboard from './AssetManagementDashboard';
 
 const WeatherInventorySystem = () => {
-    const [activeTab, setActiveTab] = useState('dashboard');
+    const [activeTab, setActiveTab] = useState('asset');
     const [searchTerm, setSearchTerm] = useState('');
     const [sidebarMinimized, setSidebarMinimized] = useState(false);
     const [formsDropdownOpen, setFormsDropdownOpen] = useState(false);
@@ -566,8 +567,23 @@ const WeatherInventorySystem = () => {
         const paddingClass = sidebarMinimized ? 'px-3 py-3' : 'px-4 py-3';
         const iconClass = sidebarMinimized ? 'w-7 h-7' : 'w-6 h-6';
 
+<<<<<<< Updated upstream
         const isActive = (tab) => activeTab === tab;
         const activeHighlightClass = highlightActive && isActive(activeTab) ? 'ring-2 ring-blue-500 animate-pulse' : '';
+=======
+                <nav className="space-y-2 flex-1">
+
+                    <button
+                        onClick={() => setActiveTab('dashboard')}
+                        className={`w-full flex items-center space-x-3 px-4 py-3 rounded-lg transition-colors ${activeTab === 'dashboard'
+                            ? 'bg-blue-100 text-blue-700'
+                            : 'text-gray-700 hover:bg-gray-100'
+                            }`}
+                    >
+                        <BarChart3 className="w-5 h-5" />
+                        {!sidebarMinimized && <span>Dashboard</span>}
+                    </button>
+>>>>>>> Stashed changes
 
         return (
             <div className={`${sidebarMinimized ? 'w-16' : 'w-64'} bg-white dark:bg-gray-900 shadow-lg h-screen fixed left-0 top-0 z-50 transition-all duration-300`}>
@@ -786,7 +802,6 @@ const WeatherInventorySystem = () => {
             <Header />
 
             <main className={`${sidebarMinimized ? 'ml-16' : 'ml-64'} p-6 transition-all duration-300`}>
-                {activeTab === 'dashboard' && <WehloDashboard />}
 
                 {activeTab === 'asset' && (
                     <div className="p-4">
@@ -848,6 +863,10 @@ const WeatherInventorySystem = () => {
                             </div>
                         )}
                     </div>
+                )}
+
+                {activeTab === 'dashboard' && (
+                    <WehloDashboard />
                 )}
 
                 {activeTab === 'suppliers' && (
