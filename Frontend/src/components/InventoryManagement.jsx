@@ -379,63 +379,14 @@ const InventoryManagement = () => {
                                     <label className="block text-sm font-medium text-gray-700 mb-1">
                                         Location *
                                     </label>
-                                    <select
+                                    <input
+                                        type="text"
                                         name="location"
                                         value={formData.location}
                                         onChange={handleInputChange}
                                         className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
-                                    >
-                                        <option value="">Select Location</option>
-                                        <option value="Location 1">Location 1</option>
-                                        <option value="Location 2">Location 2</option>
-                                        <option value="Manila">Manila</option>
-                                        <option value="Cebu">Cebu</option>
-                                        <option value="Davao">Davao</option>
-                                        <option value="Quezon City">Quezon City</option>
-                                        <option value="Makati">Makati</option>
-                                        <option value="Pasig">Pasig</option>
-                                        <option value="Taguig">Taguig</option>
-                                        <option value="Baguio">Baguio</option>
-                                        <option value="Iloilo">Iloilo</option>
-                                        <option value="Zamboanga">Zamboanga</option>
-                                        <option value="Bacolod">Bacolod</option>
-                                        <option value="Cagayan de Oro">Cagayan de Oro</option>
-                                        <option value="General Santos">General Santos</option>
-                                        <option value="Butuan">Butuan</option>
-                                        <option value="Tacloban">Tacloban</option>
-                                        <option value="Dumaguete">Dumaguete</option>
-                                        <option value="Baybay">Baybay</option>
-                                        <option value="Ormoc">Ormoc</option>
-                                        <option value="Calbayog">Calbayog</option>
-                                        <option value="Catbalogan">Catbalogan</option>
-                                        <option value="Maasin">Maasin</option>
-                                        <option value="Bayugan">Bayugan</option>
-                                        <option value="Surigao">Surigao</option>
-                                        <option value="Tandag">Tandag</option>
-                                        <option value="Bislig">Bislig</option>
-                                        <option value="Dapitan">Dapitan</option>
-                                        <option value="Dipolog">Dipolog</option>
-                                        <option value="Isabela">Isabela</option>
-                                        <option value="Pagadian">Pagadian</option>
-                                        <option value="Tangub">Tangub</option>
-                                        <option value="Ozamis">Ozamis</option>
-                                        <option value="Oroquieta">Oroquieta</option>
-                                        <option value="Tanjay">Tanjay</option>
-                                        <option value="Bais">Bais</option>
-                                        <option value="Canlaon">Canlaon</option>
-                                        <option value="Guihulngan">Guihulngan</option>
-                                        <option value="Himamaylan">Himamaylan</option>
-                                        <option value="Kabankalan">Kabankalan</option>
-                                        <option value="La Carlota">La Carlota</option>
-                                        <option value="Passi">Passi</option>
-                                        <option value="Roxas">Roxas</option>
-                                        <option value="San Carlos">San Carlos</option>
-                                        <option value="Silay">Silay</option>
-                                        <option value="Talisay">Talisay</option>
-                                        <option value="Victorias">Victorias</option>
-                                        <option value="Cadiz">Cadiz</option>
-                                        <option value="Escalante">Escalante</option>
-                                    </select>
+                                        placeholder="e.g., Cabinet 1"
+                                    />
                                 </div>
 
                                 <div>

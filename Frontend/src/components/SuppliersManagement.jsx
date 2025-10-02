@@ -1,408 +1,512 @@
 import React, { useState, useEffect } from 'react';
-import { Plus, Edit, Trash2, Search, Filter } from 'lucide-react';
+import { Plus, Edit, Trash2, Search, X, MapPin, Tag, AlertCircle } from 'lucide-react';
 
 const SuppliersManagement = () => {
     const [suppliers, setSuppliers] = useState([]);
     const [searchTerm, setSearchTerm] = useState('');
-    const [isModalOpen, setIsModalOpen] = useState(false);
-    const [modalMode, setModalMode] = useState('add');
-    const [selectedSupplier, setSelectedSupplier] = useState(null);
+    const [showModal, setShowModal] = useState(false);
+    const [editingSupplier, setEditingSupplier] = useState(null);
+    const [filterStatus, setFilterStatus] = useState('all');
+    const [errorMessage, setErrorMessage] = useState('');
+
     const [formData, setFormData] = useState({
         name: '',
-        contactPerson: '',
-        email: '',
+        code: '',
+        contact_person: '',
         phone: '',
+        email: '',
         address: '',
         city: '',
         state: '',
-        zipCode: '',
+        postal_code: '',
         country: '',
-        paymentTerms: '',
-        taxId: '',
+        notes: '',
         status: 'active'
     });
 
-    // Sample data for suppliers
-    const sampleSuppliers = [
-        {
-            id: 1,
-            name: 'TechSupply Co.',
-            contactPerson: 'John Smith',
-            email: 'john@techsupply.com',
-            phone: '+1-555-0123',
-            address: '123 Tech Street',
-            city: 'San Francisco',
-            state: 'CA',
-            zipCode: '94105',
-            country: 'USA',
-            paymentTerms: 'Net 30',
-            taxId: '12-3456789',
-            status: 'active',
-            createdAt: '2024-01-15',
-            updatedAt: '2024-01-15'
-        },
-        {
-            id: 2,
-            name: 'WeatherTech Solutions',
-            contactPerson: 'Sarah Johnson',
-            email: 'sarah@weathertech.com',
-            phone: '+1-555-0456',
-            address: '456 Weather Ave',
-            city: 'Denver',
-            state: 'CO',
-            zipCode: '80202',
-            country: 'USA',
-            paymentTerms: 'Net 15',
-            taxId: '98-7654321',
-            status: 'active',
-            createdAt: '2024-01-20',
-            updatedAt: '2024-01-20'
-        },
-        {
-            id: 3,
-            name: 'Global Instruments Ltd.',
-            contactPerson: 'Michael Chen',
-            email: 'michael@globalinst.com',
-            phone: '+1-555-0789',
-            address: '789 Global Blvd',
-            city: 'Austin',
-            state: 'TX',
-            zipCode: '73301',
-            country: 'USA',
-            paymentTerms: 'Net 45',
-            taxId: '45-6789012',
-            status: 'inactive',
-            createdAt: '2024-02-01',
-            updatedAt: '2024-02-01'
-        }
-    ];
-
     useEffect(() => {
-        setSuppliers(sampleSuppliers);
+        fetchSuppliers();
     }, []);
 
+    const fetchSuppliers = async () => {
+        try {
+            const response = await fetch('/api/suppliers');
+            const data = await response.json();
+            setSuppliers(data);
+        } catch (error) {
+            console.error('Error fetching suppliers:', error);
+        }
+    };
+
+    const filteredSuppliers = suppliers.filter(supplier => {
+        const matchesSearch = supplier.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
+            supplier.code.toLowerCase().includes(searchTerm.toLowerCase()) ||
+            supplier.city.toLowerCase().includes(searchTerm.toLowerCase()) ||
+            supplier.country.toLowerCase().includes(searchTerm.toLowerCase());
+
+        const matchesStatus = filterStatus === 'all' || supplier.status === filterStatus;
+
+        return matchesSearch && matchesStatus;
+    });
+
+    const handleDelete = async (id) => {
+        if (window.confirm('Are you sure you want to delete this supplier?')) {
+            try {
+                await fetch(`/api/suppliers/${id}`, { method: 'DELETE' });
+                fetchSuppliers();
+            } catch (error) {
+                console.error('Error deleting supplier:', error);
+            }
+        }
+    };
+
+    const handleEdit = (supplier) => {
+        setEditingSupplier(supplier);
+        setFormData(supplier);
+        setShowModal(true);
+    };
+
     const handleAddSupplier = () => {
-        setModalMode('add');
-        setSelectedSupplier(null);
+        setEditingSupplier(null);
         setFormData({
             name: '',
-            contactPerson: '',
-            email: '',
+            code: '',
+            contact_person: '',
             phone: '',
+            email: '',
             address: '',
             city: '',
             state: '',
-            zipCode: '',
+            postal_code: '',
             country: '',
-            paymentTerms: '',
-            taxId: '',
+            notes: '',
             status: 'active'
         });
-        setIsModalOpen(true);
+        setShowModal(true);
     };
 
-    const handleEditSupplier = (supplier) => {
-        setModalMode('edit');
-        setSelectedSupplier(supplier);
-        setFormData(supplier);
-        setIsModalOpen(true);
-    };
+    const handleSubmit = async () => {
+        setErrorMessage('');
+        if (!formData.name) {
+            setErrorMessage('Please fill in the required fields');
+            return;
+        }
 
-    const handleDeleteSupplier = (id) => {
-        if (window.confirm('Are you sure you want to delete this supplier?')) {
-            setSuppliers(suppliers.filter(supplier => supplier.id !== id));
+        try {
+            const method = editingSupplier ? 'PUT' : 'POST';
+            const url = editingSupplier ? `/api/suppliers/${editingSupplier.id}` : '/api/suppliers';
+
+            const response = await fetch(url, {
+                method,
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(formData)
+            });
+
+            if (response.ok) {
+                fetchSuppliers();
+                setShowModal(false);
+                setErrorMessage('');
+            } else {
+                const errorData = await response.json();
+                if (errorData.errors) {
+                    const messages = Object.values(errorData.errors).flat().join(', ');
+                    setErrorMessage(messages);
+                } else {
+                    setErrorMessage(errorData.message || 'Error saving supplier');
+                }
+            }
+        } catch (error) {
+            setErrorMessage('Network error. Please try again.');
+            console.error('Error saving supplier:', error);
         }
     };
 
-    const handleSubmit = (e) => {
-        e.preventDefault();
-
-        if (modalMode === 'add') {
-            const newSupplier = {
-                ...formData,
-                id: suppliers.length + 1,
-                createdAt: new Date().toISOString().split('T')[0],
-                updatedAt: new Date().toISOString().split('T')[0]
-            };
-            setSuppliers([...suppliers, newSupplier]);
-        } else {
-            const updatedSuppliers = suppliers.map(supplier =>
-                supplier.id === selectedSupplier.id
-                    ? { ...formData, updatedAt: new Date().toISOString().split('T')[0] }
-                    : supplier
-            );
-            setSuppliers(updatedSuppliers);
-        }
-
-        setIsModalOpen(false);
+    const handleInputChange = (e) => {
+        const { name, value } = e.target;
+        setFormData(prev => ({ ...prev, [name]: value }));
     };
 
-    const filteredSuppliers = suppliers.filter(supplier =>
-        supplier.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        supplier.contactPerson.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        supplier.email.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        supplier.city.toLowerCase().includes(searchTerm.toLowerCase())
-    );
+    const getStatusColor = (status) => {
+        switch (status) {
+            case 'active': return 'bg-green-100 text-green-800';
+            case 'inactive': return 'bg-red-100 text-red-800';
+            default: return 'bg-gray-100 text-gray-800';
+        }
+    };
+
+    const stats = {
+        total: suppliers.length,
+        active: suppliers.filter(s => s.status === 'active').length,
+        inactive: suppliers.filter(s => s.status === 'inactive').length,
+    };
 
     return (
-<div className="p-6">
-            <div className="flex justify-between items-center mb-6">
-                <h2 className="text-2xl font-bold text-gray-800 dark:text-white">Supplier Management</h2>
-                <button
-                    onClick={handleAddSupplier}
-                    className="flex items-center space-x-2 bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg shadow-md transition"
-                >
-                    <Plus className="w-5 h-5" />
-                    <span>Add Supplier</span>
-                </button>
-            </div>
-
-            <div className="mb-6 flex items-center space-x-4">
-                <div className="relative flex-1">
-                    <Search className="w-5 h-5 text-gray-400 dark:text-gray-500 absolute left-3 top-1/2 transform -translate-y-1/2" />
-                    <input
-                        type="text"
-                        placeholder="Search suppliers..."
-                        value={searchTerm}
-                        onChange={(e) => setSearchTerm(e.target.value)}
-                        className="pl-10 pr-4 py-2 w-full bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent text-gray-900 dark:text-white"
-                    />
+        <div className="min-h-screen bg-gray-50 p-6">
+            <div className="max-w-7xl mx-auto">
+                {/* Header */}
+                <div className="mb-8">
+                    <h1 className="text-3xl font-bold text-gray-900 mb-2">Suppliers Management</h1>
+                    <p className="text-gray-600">Manage your suppliers and their information</p>
                 </div>
-                <button className="flex items-center space-x-2 px-4 py-2 border border-gray-300 dark:border-gray-700 rounded-lg hover:bg-gray-50 dark:hover:bg-gray-700">
-                    <Filter className="w-4 h-4" />
-                    <span>Filter</span>
-                </button>
+
+                {/* Stats Cards */}
+                <div className="flex flex-row gap-4 mb-6">
+                    <div className="bg-white p-4 rounded-lg border border-gray-200 shadow-sm flex items-center justify-between flex-1">
+                        <div>
+                            <p className="text-sm text-gray-600">Total Suppliers</p>
+                            <p className="text-2xl font-bold text-gray-900">{stats.total}</p>
+                        </div>
+                        <div className="bg-blue-100 p-3 rounded-lg">
+                            <Tag className="w-6 h-6 text-blue-600" />
+                        </div>
+                    </div>
+                    <div className="bg-white p-4 rounded-lg border border-gray-200 shadow-sm flex items-center justify-between flex-1">
+                        <div>
+                            <p className="text-sm text-gray-600">Active</p>
+                            <p className="text-2xl font-bold text-green-600">{stats.active}</p>
+                        </div>
+                        <div className="bg-green-100 p-3 rounded-lg">
+                            <AlertCircle className="w-6 h-6 text-green-600" />
+                        </div>
+                    </div>
+                    <div className="bg-white p-4 rounded-lg border border-gray-200 shadow-sm flex items-center justify-between flex-1">
+                        <div>
+                            <p className="text-sm text-gray-600">Inactive</p>
+                            <p className="text-2xl font-bold text-red-600">{stats.inactive}</p>
+                        </div>
+                        <div className="bg-red-100 p-3 rounded-lg">
+                            <AlertCircle className="w-6 h-6 text-red-600" />
+                        </div>
+                    </div>
+                </div>
+
+                {/* Search and Filter Bar */}
+                <div className="mb-6 flex flex-col sm:flex-row gap-4">
+                    <div className="relative flex-1">
+                        <Search className="w-5 h-5 text-gray-400 absolute left-3 top-1/2 transform -translate-y-1/2" />
+                        <input
+                            type="text"
+                            placeholder="Search suppliers by name, code, city, or country..."
+                            value={searchTerm}
+                            onChange={(e) => setSearchTerm(e.target.value)}
+                            className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                        />
+                    </div>
+                    <select
+                        value={filterStatus}
+                        onChange={(e) => setFilterStatus(e.target.value)}
+                        className="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                    >
+                        <option value="all">All Status</option>
+                        <option value="active">Active</option>
+                        <option value="inactive">Inactive</option>
+                    </select>
+                    <button
+                        onClick={handleAddSupplier}
+                        className="flex items-center justify-center space-x-2 px-6 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors shadow-sm"
+                    >
+                        <Plus className="w-4 h-4" />
+                        <span>Add Supplier</span>
+                    </button>
+                </div>
+
+                {/* Suppliers Table */}
+                <div className="bg-white border border-gray-200 rounded-lg overflow-hidden shadow-sm">
+                    <div className="overflow-x-auto">
+                        <table className="w-full">
+                            <thead className="bg-gray-50 border-b border-gray-200">
+                                <tr>
+                                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Name</th>
+                                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Code</th>
+                                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Contact Person</th>
+                                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Phone</th>
+                                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Email</th>
+                                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Location</th>
+                                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Status</th>
+                                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody className="bg-white divide-y divide-gray-200">
+                                {filteredSuppliers.map((supplier) => (
+                                    <tr key={supplier.id} className="hover:bg-gray-50 transition-colors">
+                                        <td className="px-6 py-4 whitespace-nowrap">
+                                            <div className="text-sm font-medium text-gray-900">{supplier.name}</div>
+                                        </td>
+                                        <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-600">
+                                            {supplier.code}
+                                        </td>
+                                        <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-600">
+                                            {supplier.contact_person}
+                                        </td>
+                                        <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-600">
+                                            {supplier.phone}
+                                        </td>
+                                        <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-600">
+                                            {supplier.email}
+                                        </td>
+                                        <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-600">
+                                            <div className="flex items-center">
+                                                <MapPin className="w-3 h-3 mr-1 text-gray-400" />
+                                                {supplier.city}, {supplier.country}
+                                            </div>
+                                        </td>
+                                        <td className="px-6 py-4 whitespace-nowrap">
+                                            <span className={`inline-flex px-2 py-1 text-xs font-semibold rounded-full ${getStatusColor(supplier.status)}`}>
+                                                {supplier.status}
+                                            </span>
+                                        </td>
+                                        <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
+                                            <div className="flex items-center space-x-3">
+                                                <button
+                                                    onClick={() => handleEdit(supplier)}
+                                                    className="text-blue-600 hover:text-blue-900 transition-colors"
+                                                    title="Edit supplier"
+                                                >
+                                                    <Edit className="w-4 h-4" />
+                                                </button>
+                                                <button
+                                                    onClick={() => handleDelete(supplier.id)}
+                                                    className="text-red-600 hover:text-red-900 transition-colors"
+                                                    title="Delete supplier"
+                                                >
+                                                    <Trash2 className="w-4 h-4" />
+                                                </button>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                ))}
+                            </tbody>
+                        </table>
+
+                        {/* Empty State */}
+                        {filteredSuppliers.length === 0 && (
+                            <div className="text-center py-12">
+                                <div className="text-gray-400 mb-4">
+                                    <Search className="w-12 h-12 mx-auto" />
+                                </div>
+                                <p className="text-gray-500 text-lg font-medium">No suppliers found</p>
+                                <p className="text-gray-400 mt-2">
+                                    {searchTerm ? 'Try adjusting your search terms' : 'Get started by adding your first supplier'}
+                                </p>
+                            </div>
+                        )}
+                    </div>
+                </div>
             </div>
 
-            <div className="overflow-x-auto bg-white dark:bg-gray-900 rounded-lg shadow-md">
-                <table className="min-w-full divide-y divide-gray-200 dark:divide-gray-700">
-                    <thead className="bg-gray-50 dark:bg-gray-800">
-                        <tr>
-                            <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">Supplier Name</th>
-                            <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">Contact Person</th>
-                            <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">Email</th>
-                            <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">Phone</th>
-                            <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">Location</th>
-                            <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">Payment Terms</th>
-                            <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">Status</th>
-                            <th className="px-6 py-3 text-center text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">Actions</th>
-                        </tr>
-                    </thead>
-                    <tbody className="bg-white dark:bg-gray-900 divide-y divide-gray-200 dark:divide-gray-700">
-                        {filteredSuppliers.map((supplier) => (
-                            <tr key={supplier.id} className="hover:bg-gray-50 dark:hover:bg-gray-800 transition-colors duration-200">
-                                <td className="px-6 py-4 whitespace-nowrap">
-                                    <div className="text-sm font-medium text-gray-900 dark:text-white">{supplier.name}</div>
-                                </td>
-                                <td className="px-6 py-4 whitespace-nowrap">
-                                    <div className="text-sm text-gray-700 dark:text-gray-300">{supplier.contactPerson}</div>
-                                </td>
-                                <td className="px-6 py-4 whitespace-nowrap">
-                                    <div className="text-sm text-gray-700 dark:text-gray-300">{supplier.email}</div>
-                                </td>
-                                <td className="px-6 py-4 whitespace-nowrap">
-                                    <div className="text-sm text-gray-700 dark:text-gray-300">{supplier.phone}</div>
-                                </td>
-                                <td className="px-6 py-4 whitespace-nowrap">
-                                    <div className="text-sm text-gray-700 dark:text-gray-300">
-                                        {supplier.city}, {supplier.state}
-                                    </div>
-                                </td>
-                                <td className="px-6 py-4 whitespace-nowrap">
-                                    <div className="text-sm text-gray-700 dark:text-gray-300">{supplier.paymentTerms}</div>
-                                </td>
-                                <td className="px-6 py-4 whitespace-nowrap">
-                                    <span className={`inline-flex px-2 py-1 text-xs font-semibold rounded-full ${supplier.status === 'active'
-                                            ? 'bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200'
-                                            : 'bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200'
-                                        }`}>
-                                        {supplier.status}
-                                    </span>
-                                </td>
-                                <td className="px-6 py-4 whitespace-nowrap text-center text-sm font-medium">
-                                    <button
-                                        onClick={() => handleEditSupplier(supplier)}
-                                        className="text-blue-600 hover:text-blue-900 mr-3"
-                                    >
-                                        <Edit className="w-4 h-4" />
-                                    </button>
-                                    <button
-                                        onClick={() => handleDeleteSupplier(supplier.id)}
-                                        className="text-red-600 hover:text-red-900"
-                                    >
-                                        <Trash2 className="w-4 h-4" />
-                                    </button>
-                                </td>
-                            </tr>
-                        ))}
-                    </tbody>
-                </table>
-            </div>
+            {/* Modal */}
+            {showModal && (
+                <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4 z-50">
+                    <div className="bg-white rounded-lg shadow-xl max-w-2xl w-full max-h-[90vh] overflow-y-auto">
+                        <div className="flex items-center justify-between p-6 border-b border-gray-200">
+                            <h2 className="text-xl font-bold text-gray-900">
+                                {editingSupplier ? 'Edit Supplier' : 'Add New Supplier'}
+                            </h2>
+                            <button
+                                onClick={() => setShowModal(false)}
+                                className="text-gray-400 hover:text-gray-600"
+                            >
+                                <X className="w-5 h-5" />
+                            </button>
+                        </div>
 
-            {isModalOpen && (
-                <div className="fixed inset-0 bg-gray-600 dark:bg-black bg-opacity-50 dark:bg-opacity-70 overflow-y-auto h-full w-full z-50">
-                    <div className="relative top-20 mx-auto p-5 border border-gray-300 dark:border-gray-700 w-full max-w-2xl shadow-lg rounded-md bg-white dark:bg-gray-900">
-                        <div className="mt-3">
-                            <h3 className="text-lg font-medium leading-6 text-gray-900 dark:text-white mb-4">
-                                {modalMode === 'add' ? 'Add New Supplier' : 'Edit Supplier'}
-                            </h3>
-
-                            <form onSubmit={handleSubmit} className="space-y-4">
-                                <div className="grid grid-cols-2 gap-4">
-                                    <div>
-                                        <label className="block text-sm font-medium text-gray-700 dark:text-gray-300">Supplier Name</label>
-                                        <input
-                                            type="text"
-                                            value={formData.name}
-                                            onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                                            className="mt-1 block w-full border border-gray-300 dark:border-gray-700 rounded-md shadow-sm p-2 bg-white dark:bg-gray-800 text-gray-900 dark:text-white"
-                                            required
-                                        />
-                                    </div>
-
-                                    <div>
-                                        <label className="block text-sm font-medium text-gray-700 dark:text-gray-300">Contact Person</label>
-                                        <input
-                                            type="text"
-                                            value={formData.contactPerson}
-                                            onChange={(e) => setFormData({ ...formData, contactPerson: e.target.value })}
-                                            className="mt-1 block w-full border border-gray-300 dark:border-gray-700 rounded-md shadow-sm p-2 bg-white dark:bg-gray-800 text-gray-900 dark:text-white"
-                                            required
-                                        />
-                                    </div>
-
-                                    <div>
-                                        <label className="block text-sm font-medium text-gray-700 dark:text-gray-300">Email</label>
-                                        <input
-                                            type="email"
-                                            value={formData.email}
-                                            onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-                                            className="mt-1 block w-full border border-gray-300 dark:border-gray-700 rounded-md shadow-sm p-2 bg-white dark:bg-gray-800 text-gray-900 dark:text-white"
-                                            required
-                                        />
-                                    </div>
-
-                                    <div>
-                                        <label className="block text-sm font-medium text-gray-700 dark:text-gray-300">Phone</label>
-                                        <input
-                                            type="tel"
-                                            value={formData.phone}
-                                            onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
-                                            className="mt-1 block w-full border border-gray-300 dark:border-gray-700 rounded-md shadow-sm p-2 bg-white dark:bg-gray-800 text-gray-900 dark:text-white"
-                                            required
-                                        />
-                                    </div>
-
-                                    <div>
-                                        <label className="block text-sm font-medium text-gray-700 dark:text-gray-300">Address</label>
-                                        <input
-                                            type="text"
-                                            value={formData.address}
-                                            onChange={(e) => setFormData({ ...formData, address: e.target.value })}
-                                            className="mt-1 block w-full border border-gray-300 dark:border-gray-700 rounded-md shadow-sm p-2 bg-white dark:bg-gray-800 text-gray-900 dark:text-white"
-                                            required
-                                        />
-                                    </div>
-
-                                    <div>
-                                        <label className="block text-sm font-medium text-gray-700 dark:text-gray-300">City</label>
-                                        <input
-                                            type="text"
-                                            value={formData.city}
-                                            onChange={(e) => setFormData({ ...formData, city: e.target.value })}
-                                            className="mt-1 block w-full border border-gray-300 dark:border-gray-700 rounded-md shadow-sm p-2 bg-white dark:bg-gray-800 text-gray-900 dark:text-white"
-                                            required
-                                        />
-                                    </div>
-
-                                    <div>
-                                        <label className="block text-sm font-medium text-gray-700 dark:text-gray-300">State</label>
-                                        <input
-                                            type="text"
-                                            value={formData.state}
-                                            onChange={(e) => setFormData({ ...formData, state: e.target.value })}
-                                            className="mt-1 block w-full border border-gray-300 dark:border-gray-700 rounded-md shadow-sm p-2 bg-white dark:bg-gray-800 text-gray-900 dark:text-white"
-                                            required
-                                        />
-                                    </div>
-
-                                    <div>
-                                        <label className="block text-sm font-medium text-gray-700 dark:text-gray-300">ZIP Code</label>
-                                        <input
-                                            type="text"
-                                            value={formData.zipCode}
-                                            onChange={(e) => setFormData({ ...formData, zipCode: e.target.value })}
-                                            className="mt-1 block w-full border border-gray-300 dark:border-gray-700 rounded-md shadow-sm p-2 bg-white dark:bg-gray-800 text-gray-900 dark:text-white"
-                                            required
-                                        />
-                                    </div>
-
-                                    <div>
-                                        <label className="block text-sm font-medium text-gray-700 dark:text-gray-300">Country</label>
-                                        <input
-                                            type="text"
-                                            value={formData.country}
-                                            onChange={(e) => setFormData({ ...formData, country: e.target.value })}
-                                            className="mt-1 block w-full border border-gray-300 dark:border-gray-700 rounded-md shadow-sm p-2 bg-white dark:bg-gray-800 text-gray-900 dark:text-white"
-                                            required
-                                        />
-                                    </div>
-
-                                    <div>
-                                        <label className="block text-sm font-medium text-gray-700 dark:text-gray-300">Payment Terms</label>
-                                        <select
-                                            value={formData.paymentTerms}
-                                            onChange={(e) => setFormData({ ...formData, paymentTerms: e.target.value })}
-                                            className="mt-1 block w-full border border-gray-300 dark:border-gray-700 rounded-md shadow-sm p-2 bg-white dark:bg-gray-800 text-gray-900 dark:text-white"
-                                        >
-                                            <option value="">Select terms</option>
-                                            <option value="Net 15">Net 15</option>
-                                            <option value="Net 30">Net 30</option>
-                                            <option value="Net 45">Net 45</option>
-                                            <option value="Net 60">Net 60</option>
-                                            <option value="COD">COD</option>
-                                        </select>
-                                    </div>
-
-                                    <div>
-                                        <label className="block text-sm font-medium text-gray-700 dark:text-gray-300">Tax ID</label>
-                                        <input
-                                            type="text"
-                                            value={formData.taxId}
-                                            onChange={(e) => setFormData({ ...formData, taxId: e.target.value })}
-                                            className="mt-1 block w-full border border-gray-300 dark:border-gray-700 rounded-md shadow-sm p-2 bg-white dark:bg-gray-800 text-gray-900 dark:text-white"
-                                        />
-                                    </div>
-
-                                    <div>
-                                        <label className="block text-sm font-medium text-gray-700 dark:text-gray-300">Status</label>
-                                        <select
-                                            value={formData.status}
-                                            onChange={(e) => setFormData({ ...formData, status: e.target.value })}
-                                            className="mt-1 block w-full border border-gray-300 dark:border-gray-700 rounded-md shadow-sm p-2 bg-white dark:bg-gray-800 text-gray-900 dark:text-white"
-                                        >
-                                            <option value="active">Active</option>
-                                            <option value="inactive">Inactive</option>
-                                        </select>
-                                    </div>
+                        <div className="p-6 space-y-4">
+                            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                <div>
+                                    <label className="block text-sm font-medium text-gray-700 mb-1">
+                                        Supplier Name *
+                                    </label>
+                                    <input
+                                        type="text"
+                                        name="name"
+                                        value={formData.name}
+                                        onChange={handleInputChange}
+                                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                                        placeholder="e.g., ABC Supplies Inc."
+                                    />
                                 </div>
 
-                                <div className="flex justify-end space-x-3 pt-4">
-                                    <button
-                                        type="button"
-                                        onClick={() => setIsModalOpen(false)}
-                                        className="px-4 py-2 text-sm font-medium text-gray-700 dark:text-gray-300 bg-gray-100 dark:bg-gray-700 border border-gray-300 dark:border-gray-600 rounded-md hover:bg-gray-200 dark:hover:bg-gray-600"
-                                    >
-                                        Cancel
-                                    </button>
-                                    <button
-                                        type="submit"
-                                        className="px-4 py-2 text-sm font-medium text-white bg-blue-600 border border-transparent rounded-md hover:bg-blue-700"
-                                    >
-                                        {modalMode === 'add' ? 'Add Supplier' : 'Save Changes'}
-                                    </button>
+                                <div>
+                                    <label className="block text-sm font-medium text-gray-700 mb-1">
+                                        Supplier Code
+                                    </label>
+                                    <input
+                                        type="text"
+                                        name="code"
+                                        value={formData.code}
+                                        onChange={handleInputChange}
+                                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                                        placeholder="e.g., SUP-001"
+                                    />
                                 </div>
-                            </form>
+
+                                <div>
+                                    <label className="block text-sm font-medium text-gray-700 mb-1">
+                                        Contact Person
+                                    </label>
+                                    <input
+                                        type="text"
+                                        name="contact_person"
+                                        value={formData.contact_person}
+                                        onChange={handleInputChange}
+                                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                                        placeholder="e.g., John Doe"
+                                    />
+                                </div>
+
+                                <div>
+                                    <label className="block text-sm font-medium text-gray-700 mb-1">
+                                        Phone
+                                    </label>
+                                    <input
+                                        type="text"
+                                        name="phone"
+                                        value={formData.phone}
+                                        onChange={handleInputChange}
+                                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                                        placeholder="e.g., +1-555-123-4567"
+                                    />
+                                </div>
+
+                                <div>
+                                    <label className="block text-sm font-medium text-gray-700 mb-1">
+                                        Email
+                                    </label>
+                                    <input
+                                        type="email"
+                                        name="email"
+                                        value={formData.email}
+                                        onChange={handleInputChange}
+                                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                                        placeholder="e.g., contact@supplier.com"
+                                    />
+                                </div>
+
+                                <div>
+                                    <label className="block text-sm font-medium text-gray-700 mb-1">
+                                        Status
+                                    </label>
+                                    <select
+                                        name="status"
+                                        value={formData.status}
+                                        onChange={handleInputChange}
+                                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                                    >
+                                        <option value="active">Active</option>
+                                        <option value="inactive">Inactive</option>
+                                    </select>
+                                </div>
+
+                                <div className="md:col-span-2">
+                                    <label className="block text-sm font-medium text-gray-700 mb-1">
+                                        Address
+                                    </label>
+                                    <textarea
+                                        name="address"
+                                        value={formData.address}
+                                        onChange={handleInputChange}
+                                        rows="3"
+                                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                                        placeholder="Street address"
+                                    />
+                                </div>
+
+                                <div>
+                                    <label className="block text-sm font-medium text-gray-700 mb-1">
+                                        City
+                                    </label>
+                                    <input
+                                        type="text"
+                                        name="city"
+                                        value={formData.city}
+                                        onChange={handleInputChange}
+                                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                                        placeholder="e.g., Manila"
+                                    />
+                                </div>
+
+                                <div>
+                                    <label className="block text-sm font-medium text-gray-700 mb-1">
+                                        State/Province
+                                    </label>
+                                    <input
+                                        type="text"
+                                        name="state"
+                                        value={formData.state}
+                                        onChange={handleInputChange}
+                                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                                        placeholder="e.g., Metro Manila"
+                                    />
+                                </div>
+
+                                <div>
+                                    <label className="block text-sm font-medium text-gray-700 mb-1">
+                                        Postal Code
+                                    </label>
+                                    <input
+                                        type="text"
+                                        name="postal_code"
+                                        value={formData.postal_code}
+                                        onChange={handleInputChange}
+                                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                                        placeholder="e.g., 1000"
+                                    />
+                                </div>
+
+                                <div>
+                                    <label className="block text-sm font-medium text-gray-700 mb-1">
+                                        Country
+                                    </label>
+                                    <input
+                                        type="text"
+                                        name="country"
+                                        value={formData.country}
+                                        onChange={handleInputChange}
+                                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                                        placeholder="e.g., Philippines"
+                                    />
+                                </div>
+
+                                <div className="md:col-span-2">
+                                    <label className="block text-sm font-medium text-gray-700 mb-1">
+                                        Notes
+                                    </label>
+                                    <textarea
+                                        name="notes"
+                                        value={formData.notes}
+                                        onChange={handleInputChange}
+                                        rows="3"
+                                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                                        placeholder="Additional notes about the supplier"
+                                    />
+                                </div>
+                            </div>
+
+                            {errorMessage && (
+                                <div className="bg-red-50 border border-red-200 rounded-lg p-4">
+                                    <div className="flex">
+                                        <AlertCircle className="w-5 h-5 text-red-400" />
+                                        <div className="ml-3">
+                                            <p className="text-sm text-red-800">{errorMessage}</p>
+                                        </div>
+                                    </div>
+                                </div>
+                            )}
+
+                            <div className="flex justify-end space-x-3 pt-4 border-t border-gray-200">
+                                <button
+                                    onClick={() => setShowModal(false)}
+                                    className="px-4 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 transition-colors"
+                                >
+                                    Cancel
+                                </button>
+                                <button
+                                    onClick={handleSubmit}
+                                    className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors"
+                                >
+                                    {editingSupplier ? 'Update Supplier' : 'Add Supplier'}
+                                </button>
+                            </div>
                         </div>
                     </div>
                 </div>
