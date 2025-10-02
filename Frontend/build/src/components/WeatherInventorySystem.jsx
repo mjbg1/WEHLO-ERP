@@ -1,134 +1,134 @@
-import React, { useState, useEffect, useRef } from 'react';
-import { useNavigate, useLocation } from 'react-router-dom';
+import React, { useState } from 'react';
 import {
     Sun, Cloud, CloudRain, CloudSnow, Eye,
     Package, TrendingUp, TrendingDown, AlertTriangle,
     Search, Filter, Plus, MoreVertical, Bell,
-    BarChart3, Settings as SettingsIcon, Users, LogOut, Home
+    Home, BarChart3, Settings, Users, LogOut
 } from 'lucide-react';
-import { useTheme } from '../hooks/useTheme';
-
-import SuppliersManagement from './SuppliersManagement';
-import LiquidationForm from './LiquidationForm';
-import ReimbursementForm from './ReimbursementForm';
-import CashAdvanceForm from './CashAdvanceForm';
-import PurchaseOrderForm from './PurchaseOrderForm';
-import PurchaseOrders from './PurchaseOrders';
-import UserManagement from './UserManagement';
-import Settings from './Settings';
-import AssetManagementDashboard from './AssetManagementDashboard';
 
 const WeatherInventorySystem = () => {
-    const [activeTab, setActiveTab] = useState('asset');
+    const [activeTab, setActiveTab] = useState('dashboard');
     const [searchTerm, setSearchTerm] = useState('');
     const [sidebarMinimized, setSidebarMinimized] = useState(false);
     const [formsDropdownOpen, setFormsDropdownOpen] = useState(false);
-    const [inventoryData, setInventoryData] = useState([]);
-    const [loading, setLoading] = useState(false);
-    const [error, setError] = useState(null);
-    const [isModalOpen, setIsModalOpen] = useState(false);
-    const [modalMode, setModalMode] = useState('add');
-    const [selectedAsset, setSelectedAsset] = useState(null);
-    const [theme, setTheme] = useTheme();
-    const [formData, setFormData] = useState({
-        name: '',
-        model: '',
-        description: '',
-        category: '',
-        cabinet: '',
-        stock: 0,
-        reorderPoint: 0,
-        supplier: '',
-        weather: 'sunny',
-        demand: 'warm',
-        deploymentDate: '',
-        retirementDate: '',
-        image: '📦'
-    });
 
-    const [highlightActive, setHighlightActive] = useState(false);
-
-    const dashboardRef = useRef(null);
-    const assetsRef = useRef(null);
-    const suppliersRef = useRef(null);
-    const formsRef = useRef(null);
-    const purchaseOrdersRef = useRef(null);
-    const usersRef = useRef(null);
-    const settingsRef = useRef(null);
-
-    const navItems = ['dashboard', 'asset', 'suppliers', 'forms', 'purchaseOrders', 'userManagement', 'settings'];
-    const navRefs = [dashboardRef, assetsRef, suppliersRef, formsRef, purchaseOrdersRef, usersRef, settingsRef];
-    const [focusedIndex, setFocusedIndex] = useState(navItems.indexOf(activeTab));
-
-    const handleLogoClick = () => {
-        if (sidebarMinimized) {
-            setSidebarMinimized(false);
+    // Sample inventory data with weather conditions and deployment/retirement dates
+    const inventoryData = [
+        {
+            id: 1,
+            model: "MBP16-2021",
+            itemSensor: "Sensor-A1",
+            description: "High performance laptop",
+            cabinet: "Cabinet 1A",
+            supplier: "Apple Inc.",
+            updatedBy: "John Doe",
+            lastUpdated: "2024-06-01 10:15:00",
+            name: "MacBook Pro 16\"",
+            category: "Electronics",
+            stock: 85,
+            reorderPoint: 20,
+            demand: 'hot',
+            weather: 'sunny',
+            image: "📱",
+            deploymentDate: "2021-01-15",
+            retirementDate: "2026-01-15"
+        },
+        {
+            id: 2,
+            model: "OC-1234",
+            itemSensor: "Sensor-B2",
+            description: "Ergonomic office chair",
+            cabinet: "Cabinet 2B",
+            supplier: "OfficeCo",
+            updatedBy: "Jane Smith",
+            lastUpdated: "2024-06-02 14:30:00",
+            name: "Office Chair",
+            category: "Furniture",
+            stock: 45,
+            reorderPoint: 15,
+            demand: 'warm',
+            weather: 'cloudy',
+            image: "🪑",
+            deploymentDate: "2019-11-20",
+            retirementDate: "2024-12-01"
+        },
+        {
+            id: 3,
+            model: "CB-5678",
+            itemSensor: "Sensor-C3",
+            description: "Premium coffee beans",
+            cabinet: "Cabinet 3C",
+            supplier: "CoffeeBeans Ltd.",
+            updatedBy: "Alice Johnson",
+            lastUpdated: "2024-06-03 09:45:00",
+            name: "Coffee Beans",
+            category: "Food",
+            stock: 12,
+            reorderPoint: 25,
+            demand: 'cold',
+            weather: 'rainy',
+            image: "☕",
+            deploymentDate: "2022-05-10",
+            retirementDate: "2027-05-10"
+        },
+        {
+            id: 4,
+            model: "PP-9012",
+            itemSensor: "Sensor-D4",
+            description: "A4 printer paper pack",
+            cabinet: "Cabinet 4D",
+            supplier: "Paper Supplies",
+            updatedBy: "Bob Brown",
+            lastUpdated: "2024-06-04 11:20:00",
+            name: "Printer Paper",
+            category: "Office Supplies",
+            stock: 2,
+            reorderPoint: 50,
+            demand: 'freezing',
+            weather: 'stormy',
+            image: "📄",
+            deploymentDate: "2020-08-01",
+            retirementDate: "2025-08-01"
+        },
+        {
+            id: 5,
+            model: "WM-3456",
+            itemSensor: "Sensor-E5",
+            description: "Wireless ergonomic mouse",
+            cabinet: "Cabinet 5E",
+            supplier: "TechGear",
+            updatedBy: "Carol White",
+            lastUpdated: "2024-06-05 16:10:00",
+            name: "Wireless Mouse",
+            category: "Electronics",
+            stock: 0,
+            reorderPoint: 10,
+            demand: 'cold',
+            weather: 'foggy',
+            image: "🖱️",
+            deploymentDate: "2018-03-15",
+            retirementDate: "2023-03-15"
+        },
+        {
+            id: 6,
+            model: "DL-7890",
+            itemSensor: "Sensor-F6",
+            description: "LED desk lamp",
+            cabinet: "Cabinet 6F",
+            supplier: "LightCo",
+            updatedBy: "David Green",
+            lastUpdated: "2024-06-06 13:55:00",
+            name: "Desk Lamp",
+            category: "Furniture",
+            stock: 67,
+            reorderPoint: 15,
+            demand: 'warm',
+            weather: 'partly-cloudy',
+            image: "💡",
+            deploymentDate: "2021-09-10",
+            retirementDate: "2026-09-10"
         }
-
-        setHighlightActive(true);
-        setTimeout(() => setHighlightActive(false), 1500);
-
-        // Open Forms dropdown if applicable
-        if (activeTab === 'forms' || activeTab.startsWith('form')) {
-            setFormsDropdownOpen(true);
-        }
-
-        // Scroll to active nav item after transition
-        setTimeout(() => {
-            const activeIndex = navItems.indexOf(activeTab);
-            const activeRef = navRefs[activeIndex];
-            if (activeRef && activeRef.current) {
-                activeRef.current.scrollIntoView({ behavior: 'smooth', block: 'center' });
-            }
-        }, 300); // Delay for sidebar expansion transition
-    };
-
-    useEffect(() => {
-        const handleKeyDown = (e) => {
-            if (e.key === 'ArrowDown') {
-                e.preventDefault();
-                setFocusedIndex((prev) => (prev + 1) % navItems.length);
-            } else if (e.key === 'ArrowUp') {
-                e.preventDefault();
-                setFocusedIndex((prev) => (prev - 1 + navItems.length) % navItems.length);
-            } else if (e.key === 'Enter') {
-                e.preventDefault();
-                navRefs[focusedIndex].current.click();
-            }
-        };
-
-        window.addEventListener('keydown', handleKeyDown);
-        return () => window.removeEventListener('keydown', handleKeyDown);
-    }, [focusedIndex, navRefs]);
-
-    useEffect(() => {
-        if (navRefs[focusedIndex] && navRefs[focusedIndex].current) {
-            navRefs[focusedIndex].current.focus();
-        }
-    }, [focusedIndex, navRefs]);
-
-    useEffect(() => {
-        const fetchAssets = async () => {
-            setLoading(true);
-            try {
-                const response = await fetch('http://127.0.0.1:8000/api/v1/assets');
-                if (!response.ok) {
-                    throw new Error(`HTTP error! status: ${response.status}`);
-                }
-                const data = await response.json();
-                setInventoryData(data);
-                setError(null);
-            } catch (err) {
-                setError(err.message);
-            } finally {
-                setLoading(false);
-            }
-        };
-
-        fetchAssets();
-    }, []);
-
-
+    ];
 
     // Weather condition functions
     const getWeatherIcon = (weather) => {
@@ -368,7 +368,7 @@ const WeatherInventorySystem = () => {
         };
 
         const SummaryCard = ({ title, value, description, alertMessage, alertCondition, valueClassName, icon, cardColor }) => (
-            <div className={`bg-gradient-to-br ${cardColor || 'from-blue-50 to-blue-100'} p-6 rounded-2xl shadow-xl flex-1 min-w-[280px] border border-white border-opacity-20`}>
+            <div className={`bg-gradient-to-br ${cardColor || 'from-blue-50 to-blue-100'} p-6 rounded-2xl shadow-xl hover:shadow-2xl transform hover:scale-105 transition-all duration-300 flex-1 min-w-[280px] border border-white border-opacity-20`}>
                 <div className="flex items-start justify-between mb-4">
                     <div className={`p-3 rounded-xl ${cardColor?.includes('blue') ? 'bg-blue-500' : cardColor?.includes('green') ? 'bg-green-500' : cardColor?.includes('yellow') ? 'bg-yellow-500' : cardColor?.includes('red') ? 'bg-red-500' : 'bg-purple-500'} bg-opacity-20`}>
                         {icon}
@@ -440,7 +440,7 @@ const WeatherInventorySystem = () => {
                             alertCondition={summaryStats.dueForMaintenance > 20}
                             alertMessage="Maintenance due exceeds 20 devices"
                             description="Devices requiring attention"
-                            icon={<SettingsIcon className="w-8 h-8 text-yellow-600" />}
+                            icon={<Settings className="w-8 h-8 text-yellow-600" />}
                             cardColor="from-yellow-50 to-yellow-100"
                         />
                         <SummaryCard
@@ -553,7 +553,7 @@ const WeatherInventorySystem = () => {
                             <span>Generate Report</span>
                         </button>
                         <button className="flex items-center space-x-2 bg-yellow-500 hover:bg-yellow-600 text-white px-4 py-3 rounded-lg shadow-md transition">
-                            <SettingsIcon className="w-5 h-5" />
+                            <Settings className="w-5 h-5" />
                             <span>Schedule Calibration</span>
                         </button>
                     </div>
@@ -562,17 +562,38 @@ const WeatherInventorySystem = () => {
         );
     };
 
-    const Sidebar = () => {
-        const inactiveClass = sidebarMinimized ? 'text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-800 hover:text-blue-600' : 'text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800';
-        const paddingClass = sidebarMinimized ? 'px-3 py-3' : 'px-4 py-3';
-        const iconClass = sidebarMinimized ? 'w-7 h-7' : 'w-6 h-6';
+    const Sidebar = () => (
+        <div className={`${sidebarMinimized ? 'w-16' : 'w-64'} bg-white shadow-lg h-screen fixed left-0 top-0 z-50 transition-all duration-300`}>
+            <div className="p-4 flex flex-col h-full">
+                <div className="flex items-center space-x-3 mb-8">
+                    <div
+                        className={`${sidebarMinimized ? 'w-10 h-10 cursor-pointer' : 'w-16 h-16'} rounded-lg bg-blue-500 flex items-center justify-center text-white font-bold text-2xl transition-all duration-300`}
+                        onClick={() => {
+                            if (sidebarMinimized) setSidebarMinimized(false);
+                        }}
+                    >
+                        W
+                    </div>
+                    {!sidebarMinimized && (
+                        <div>
+                            <h1 className="text-xl font-bold text-gray-800">WEHLO</h1>
+                            <p className="text-sm text-gray-500">Inventory System</p>
+                        </div>
+                    )}
+                    {!sidebarMinimized && (
+                        <button
+                            onClick={() => setSidebarMinimized(true)}
+                            className="ml-auto p-1 rounded hover:bg-gray-200 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                            aria-label="Toggle Sidebar"
+                        >
+                            <svg xmlns="http://www.w3.org/2000/svg" className="h-6 w-6 text-gray-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+                            </svg>
+                        </button>
+                    )}
+                </div>
 
-<<<<<<< Updated upstream
-        const isActive = (tab) => activeTab === tab;
-        const activeHighlightClass = highlightActive && isActive(activeTab) ? 'ring-2 ring-blue-500 animate-pulse' : '';
-=======
                 <nav className="space-y-2 flex-1">
-
                     <button
                         onClick={() => setActiveTab('dashboard')}
                         className={`w-full flex items-center space-x-3 px-4 py-3 rounded-lg transition-colors ${activeTab === 'dashboard'
@@ -580,208 +601,161 @@ const WeatherInventorySystem = () => {
                             : 'text-gray-700 hover:bg-gray-100'
                             }`}
                     >
-                        <BarChart3 className="w-5 h-5" />
+                        <Home className="w-5 h-5" />
                         {!sidebarMinimized && <span>Dashboard</span>}
                     </button>
->>>>>>> Stashed changes
 
-        return (
-            <div className={`${sidebarMinimized ? 'w-16' : 'w-64'} bg-white dark:bg-gray-900 shadow-lg h-screen fixed left-0 top-0 z-50 transition-all duration-300`}>
-                <div className="p-4 flex flex-col h-full">
-                    <div className="flex items-center mb-8">
-                        <img
-                            src="/wehlo-logo.png"
-                            alt="Wehlo Logo"
-                            className={`${sidebarMinimized ? 'w-10 h-10 cursor-pointer' : 'w-20 h-20'} object-contain mx-auto transition-all duration-300`}
-                            onClick={handleLogoClick}
-                        />
+                    <button
+                        onClick={() => setActiveTab('asset')}
+                        className={`w-full flex items-center space-x-3 px-4 py-3 rounded-lg transition-colors ${activeTab === 'asset'
+                            ? 'bg-blue-100 text-blue-700'
+                            : 'text-gray-700 hover:bg-gray-100'
+                            }`}
+                    >
+                        <Package className="w-5 h-5" />
+                        {!sidebarMinimized && <span>Assets</span>}
+                    </button>
+
+                    <button
+                        onClick={() => setActiveTab('suppliers')}
+                        className={`w-full flex items-center space-x-3 px-4 py-3 rounded-lg transition-colors ${activeTab === 'suppliers'
+                            ? 'bg-blue-100 text-blue-700'
+                            : 'text-gray-700 hover:bg-gray-100'
+                            }`}
+                    >
+                        <Package className="w-5 h-5" />
+                        {!sidebarMinimized && <span>Suppliers</span>}
+                    </button>
+
+                    <button
+                        onClick={() => setFormsDropdownOpen(!formsDropdownOpen)}
+                        className={`w-full flex items-center justify-between px-4 py-3 rounded-lg transition-colors ${activeTab.startsWith('form') || activeTab === 'forms'
+                            ? 'bg-blue-100 text-blue-700'
+                            : 'text-gray-700 hover:bg-gray-100'
+                            }`}
+                    >
+                        <div className="flex items-center space-x-3">
+                            <Filter className="w-5 h-5" />
+                            {!sidebarMinimized && <span>Forms</span>}
+                        </div>
                         {!sidebarMinimized && (
+                            <svg className={`w-4 h-4 transition-transform ${formsDropdownOpen ? 'rotate-180' : ''}`} fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
+                            </svg>
+                        )}
+                    </button>
+                    {!sidebarMinimized && formsDropdownOpen && (
+                        <div className="ml-8 space-y-1">
                             <button
-                                onClick={() => setSidebarMinimized(true)}
-                                className="ml-auto p-1 rounded hover:bg-gray-200 focus:outline-none focus:ring-2 focus:ring-blue-500"
-                                aria-label="Toggle Sidebar"
+                                onClick={() => setActiveTab('liquidationForm')}
+                                className={`w-full text-left px-4 py-2 rounded-lg transition-colors ${activeTab === 'liquidationForm'
+                                    ? 'bg-blue-50 text-blue-700'
+                                    : 'text-gray-600 hover:bg-gray-50'
+                                    }`}
                             >
-                                <svg xmlns="http://www.w3.org/2000/svg" className="h-6 w-6 text-gray-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
-                                </svg>
+                                Liquidation Form
                             </button>
-                        )}
-                    </div>
+                            <button
+                                onClick={() => setActiveTab('reimbursementForm')}
+                                className={`w-full text-left px-4 py-2 rounded-lg transition-colors ${activeTab === 'reimbursementForm'
+                                    ? 'bg-blue-50 text-blue-700'
+                                    : 'text-gray-600 hover:bg-gray-50'
+                                    }`}
+                            >
+                                Reimbursement Form
+                            </button>
+                            <button
+                                onClick={() => setActiveTab('cashAdvanceForm')}
+                                className={`w-full text-left px-4 py-2 rounded-lg transition-colors ${activeTab === 'cashAdvanceForm'
+                                    ? 'bg-blue-50 text-blue-700'
+                                    : 'text-gray-600 hover:bg-gray-50'
+                                    }`}
+                            >
+                                Cash Advance Form
+                            </button>
+                            <button
+                                onClick={() => setActiveTab('purchaseOrderForm')}
+                                className={`w-full text-left px-4 py-2 rounded-lg transition-colors ${activeTab === 'purchaseOrderForm'
+                                    ? 'bg-blue-50 text-blue-700'
+                                    : 'text-gray-600 hover:bg-gray-50'
+                                    }`}
+                            >
+                                Purchase Order Form
+                            </button>
+                        </div>
+                    )}
 
-                    <nav className="space-y-2 flex-1">
-                        <button
-                            ref={dashboardRef}
-                            onClick={() => setActiveTab('dashboard')}
-                            title={sidebarMinimized ? "Dashboard" : ""}
-                            className={`w-full flex items-center space-x-3 ${paddingClass} rounded-lg transition-colors ${activeTab === 'dashboard'
-                                ? `bg-blue-100 text-blue-700 ${activeHighlightClass}`
-                                : inactiveClass
-                                }`}
-                        >
-                            <Home className={iconClass} />
-                            {!sidebarMinimized && <span>Dashboard</span>}
-                        </button>
+                    <button
+                        onClick={() => setActiveTab('purchaseOrders')}
+                        className={`w-full flex items-center space-x-3 px-4 py-3 rounded-lg transition-colors ${activeTab === 'purchaseOrders'
+                            ? 'bg-blue-100 text-blue-700'
+                            : 'text-gray-700 hover:bg-gray-100'
+                            }`}
+                    >
+                        <TrendingUp className="w-5 h-5" />
+                        {!sidebarMinimized && <span>Purchase Orders</span>}
+                    </button>
 
-                        <button
-                            ref={assetsRef}
-                            onClick={() => setActiveTab('asset')}
-                            title={sidebarMinimized ? "Assets" : ""}
-                            className={`w-full flex items-center space-x-3 ${paddingClass} rounded-lg transition-colors ${activeTab === 'asset'
-                                ? `bg-blue-100 text-blue-700 ${activeHighlightClass}`
-                                : inactiveClass
-                                }`}
-                        >
-                            <Package className={iconClass} />
-                            {!sidebarMinimized && <span>Assets</span>}
-                        </button>
+                    <button
+                        onClick={() => setActiveTab('userManagement')}
+                        className={`w-full flex items-center space-x-3 px-4 py-3 rounded-lg transition-colors ${activeTab === 'userManagement'
+                            ? 'bg-blue-100 text-blue-700'
+                            : 'text-gray-700 hover:bg-gray-100'
+                            }`}
+                    >
+                        <Users className="w-5 h-5" />
+                        {!sidebarMinimized && <span>Users</span>}
+                    </button>
 
-                        <button
-                            ref={suppliersRef}
-                            onClick={() => setActiveTab('suppliers')}
-                            title={sidebarMinimized ? "Suppliers" : ""}
-                            className={`w-full flex items-center space-x-3 ${paddingClass} rounded-lg transition-colors ${activeTab === 'suppliers'
-                                ? `bg-blue-100 text-blue-700 ${activeHighlightClass}`
-                                : inactiveClass
-                                }`}
-                        >
-                            <Package className={iconClass} />
-                            {!sidebarMinimized && <span>Suppliers</span>}
-                        </button>
+                    <button
+                        onClick={() => setActiveTab('settings')}
+                        className={`w-full flex items-center space-x-3 px-4 py-3 rounded-lg transition-colors ${activeTab === 'settings'
+                            ? 'bg-blue-100 text-blue-700'
+                            : 'text-gray-700 hover:bg-gray-100'
+                            }`}
+                    >
+                        <Settings className="w-5 h-5" />
+                        {!sidebarMinimized && <span>Settings</span>}
+                    </button>
+                </nav>
 
-                        <button
-                            ref={formsRef}
-                            onClick={() => setFormsDropdownOpen(!formsDropdownOpen)}
-                            title={sidebarMinimized ? "Forms" : ""}
-                            className={`w-full flex items-center justify-between ${paddingClass} rounded-lg transition-colors ${(activeTab.startsWith('form') || activeTab === 'forms')
-                                ? `bg-blue-100 text-blue-700 ${activeHighlightClass}`
-                                : inactiveClass
-                                }`}
-                        >
-                            <div className="flex items-center space-x-3">
-                                <Filter className={iconClass} />
-                                {!sidebarMinimized && <span>Forms</span>}
-                            </div>
-                            {!sidebarMinimized && (
-                                <svg className={`w-4 h-4 transition-transform ${formsDropdownOpen ? 'rotate-180' : ''}`} fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
-                                </svg>
-                            )}
-                        </button>
-                        {!sidebarMinimized && formsDropdownOpen && (
-                            <div className="ml-8 space-y-1">
-                                <button
-                                    onClick={() => setActiveTab('liquidationForm')}
-                                    className={`w-full text-left px-4 py-2 rounded-lg transition-colors ${activeTab === 'liquidationForm'
-                                        ? 'bg-blue-50 text-blue-700'
-                                        : 'text-gray-600 hover:bg-gray-50'
-                                        }`}
-                                >
-                                    Liquidation Form
-                                </button>
-                                <button
-                                    onClick={() => setActiveTab('reimbursementForm')}
-                                    className={`w-full text-left px-4 py-2 rounded-lg transition-colors ${activeTab === 'reimbursementForm'
-                                        ? 'bg-blue-50 text-blue-700'
-                                        : 'text-gray-600 hover:bg-gray-50'
-                                        }`}
-                                >
-                                    Reimbursement Form
-                                </button>
-                                <button
-                                    onClick={() => setActiveTab('cashAdvanceForm')}
-                                    className={`w-full text-left px-4 py-2 rounded-lg transition-colors ${activeTab === 'cashAdvanceForm'
-                                        ? 'bg-blue-50 text-blue-700'
-                                        : 'text-gray-600 hover:bg-gray-50'
-                                        }`}
-                                >
-                                    Cash Advance Form
-                                </button>
-                                <button
-                                    onClick={() => setActiveTab('purchaseOrderForm')}
-                                    className={`w-full text-left px-4 py-2 rounded-lg transition-colors ${activeTab === 'purchaseOrderForm'
-                                        ? 'bg-blue-50 text-blue-700'
-                                        : 'text-gray-600 hover:bg-gray-50'
-                                        }`}
-                                >
-                                    Purchase Order Form
-                                </button>
-                            </div>
-                        )}
-
-                        <button
-                            ref={purchaseOrdersRef}
-                            onClick={() => setActiveTab('purchaseOrders')}
-                            title={sidebarMinimized ? "Purchase Orders" : ""}
-                            className={`w-full flex items-center space-x-3 ${paddingClass} rounded-lg transition-colors ${activeTab === 'purchaseOrders'
-                                ? `bg-blue-100 text-blue-700 ${activeHighlightClass}`
-                                : inactiveClass
-                                }`}
-                        >
-                            <TrendingUp className={iconClass} />
-                            {!sidebarMinimized && <span>Purchase Orders</span>}
-                        </button>
-
-                        <button
-                            ref={usersRef}
-                            onClick={() => setActiveTab('userManagement')}
-                            title={sidebarMinimized ? "Users" : ""}
-                            className={`w-full flex items-center space-x-3 ${paddingClass} rounded-lg transition-colors ${activeTab === 'userManagement'
-                                ? `bg-blue-100 text-blue-700 ${activeHighlightClass}`
-                                : inactiveClass
-                                }`}
-                        >
-                            <Users className={iconClass} />
-                            {!sidebarMinimized && <span>Users</span>}
-                        </button>
-
-                        <button
-                            ref={settingsRef}
-                            onClick={() => setActiveTab('settings')}
-                            title={sidebarMinimized ? "Settings" : ""}
-                            className={`w-full flex items-center space-x-3 ${paddingClass} rounded-lg transition-colors ${activeTab === 'settings'
-                                ? `bg-blue-100 text-blue-700 ${activeHighlightClass}`
-                                : inactiveClass
-                                }`}
-                        >
-                            <SettingsIcon className={iconClass} />
-                            {!sidebarMinimized && <span>Settings</span>}
-                        </button>
-                    </nav>
-
-                    <div className="mt-auto">
-                        <button className={`w-full flex items-center space-x-3 ${paddingClass} ${inactiveClass} rounded-lg transition-colors`}>
-                            <LogOut className={iconClass} />
-                            {!sidebarMinimized && <span>Logout</span>}
-                        </button>
-                    </div>
+                <div className="mt-auto">
+                    <button className="w-full flex items-center space-x-3 px-4 py-3 text-gray-700 hover:bg-gray-100 rounded-lg transition-colors">
+                        <LogOut className="w-5 h-5" />
+                        {!sidebarMinimized && <span>Logout</span>}
+                    </button>
                 </div>
             </div>
-        );
-    };
+        </div>
+    );
 
     const Header = () => (
-        <div className={`bg-white dark:bg-gray-900 shadow-sm border-b border-gray-200 dark:border-gray-700 px-6 py-4 ${sidebarMinimized ? 'ml-16' : 'ml-64'} transition-all duration-300`}>
+        <div className={`bg-white shadow-sm border-b border-gray-200 px-6 py-4 ${sidebarMinimized ? 'ml-16' : 'ml-64'} transition-all duration-300`}>
             <div className="flex items-center justify-between">
                 <div className="flex items-center space-x-4">
                     <div className="relative">
-                        <Search className="w-5 h-5 text-gray-400 dark:text-gray-500 absolute left-3 top-1/2 transform -translate-y-1/2" />
+                        <Search className="w-5 h-5 text-gray-400 absolute left-3 top-1/2 transform -translate-y-1/2" />
                         <input
                             type="text"
                             placeholder="Search assets..."
                             value={searchTerm}
                             onChange={(e) => setSearchTerm(e.target.value)}
-                            className="pl-10 pr-4 py-2 bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent text-gray-900 dark:text-white"
+                            className="pl-10 pr-4 py-2 bg-gray-50 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
                         />
                     </div>
-                    <button className="p-2 text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800 rounded-lg">
+                    <button className="p-2 text-gray-500 hover:text-gray-700 hover:bg-gray-100 rounded-lg">
                         <Filter className="w-5 h-5" />
                     </button>
                 </div>
 
                 <div className="flex items-center space-x-4">
-                    <button className="p-2 text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800 rounded-lg relative">
+                    <button className="p-2 text-gray-500 hover:text-gray-700 hover:bg-gray-100 rounded-lg relative">
                         <Bell className="w-5 h-5" />
                         <span className="absolute -top-1 -right-1 w-3 h-3 bg-red-500 rounded-full"></span>
+                    </button>
+                    <button className="bg-blue-500 hover:bg-blue-600 text-white px-4 py-2 rounded-lg flex items-center space-x-2 transition-colors">
+                        <Plus className="w-4 h-4" />
+                        <span>Add Asset</span>
                     </button>
                 </div>
             </div>
@@ -797,23 +771,18 @@ const WeatherInventorySystem = () => {
     );
 
     return (
-        <div className="min-h-screen bg-gray-50 dark:bg-gray-900">
+        <div className="min-h-screen bg-gray-50">
             <Sidebar />
             <Header />
 
             <main className={`${sidebarMinimized ? 'ml-16' : 'ml-64'} p-6 transition-all duration-300`}>
+                {activeTab === 'dashboard' && <WehloDashboard />}
 
                 {activeTab === 'asset' && (
                     <div className="p-4">
-                        <h2 className="text-2xl font-bold text-gray-800 dark:text-white mb-4 flex justify-between items-center">
-                            Asset Management
-                            <button className="flex items-center space-x-2 bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg shadow-md transition">
-                                <Plus className="w-5 h-5" />
-                                <span>Add Asset</span>
-                            </button>
-                        </h2>
+                        <h2 className="text-2xl font-bold text-gray-800 mb-4">Asset Management</h2>
                         <div className="overflow-x-auto">
-                            <table className="min-w-full divide-y divide-gray-200 dark:divide-gray-700 border border-gray-300 dark:border-gray-700 rounded-lg shadow-md">
+                            <table className="min-w-full divide-y divide-gray-200 border border-gray-300 rounded-lg shadow-md">
                                 <thead className="bg-gradient-to-r from-blue-500 to-purple-600 text-white">
                                     <tr>
                                         <th className="px-6 py-3 text-left text-xs font-semibold uppercase tracking-wider">Model/Serial Number</th>
@@ -828,29 +797,29 @@ const WeatherInventorySystem = () => {
                                         <th className="px-6 py-3 text-center text-xs font-semibold uppercase tracking-wider">Actions</th>
                                     </tr>
                                 </thead>
-                                <tbody className="bg-white dark:bg-gray-900 divide-y divide-gray-200 dark:divide-gray-700">
+                                <tbody className="bg-white divide-y divide-gray-200">
                                     {filteredInventoryData.map(item => (
-                                        <tr key={item.id} className="hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors duration-200">
-                                            <td className="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900 dark:text-white">{item.model}</td>
-                                            <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-700 dark:text-gray-300">{item.itemSensor}</td>
-                                            <td className="px-6 py-4 text-sm text-gray-700 dark:text-gray-300 max-w-xs truncate">{item.description}</td>
-                                            <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-700 dark:text-gray-300">{item.cabinet}</td>
+                                        <tr key={item.id} className="hover:bg-gray-100 transition-colors duration-200">
+                                            <td className="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">{item.model}</td>
+                                            <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-700">{item.itemSensor}</td>
+                                            <td className="px-6 py-4 text-sm text-gray-700 max-w-xs truncate">{item.description}</td>
+                                            <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-700">{item.cabinet}</td>
                                             <td className="px-6 py-4 whitespace-nowrap text-sm">
                                                 {item.stock > item.reorderPoint ? (
-                                                    <span className="inline-block px-2 py-1 text-xs font-semibold rounded-full bg-green-100 dark:bg-green-900 text-green-800 dark:text-green-200">In Stock</span>
+                                                    <span className="inline-block px-2 py-1 text-xs font-semibold rounded-full bg-green-100 text-green-800">In Stock</span>
                                                 ) : item.stock === 0 ? (
-                                                    <span className="inline-block px-2 py-1 text-xs font-semibold rounded-full bg-red-100 dark:bg-red-900 text-red-800 dark:text-red-200">Out of Stock</span>
+                                                    <span className="inline-block px-2 py-1 text-xs font-semibold rounded-full bg-red-100 text-red-800">Out of Stock</span>
                                                 ) : (
-                                                    <span className="inline-block px-2 py-1 text-xs font-semibold rounded-full bg-yellow-100 dark:bg-yellow-900 text-yellow-800 dark:text-yellow-200">Low Stock</span>
+                                                    <span className="inline-block px-2 py-1 text-xs font-semibold rounded-full bg-yellow-100 text-yellow-800">Low Stock</span>
                                                 )}
                                             </td>
-                                            <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900 dark:text-white">{item.stock}</td>
-                                            <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900 dark:text-white">{item.supplier}</td>
-                                            <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900 dark:text-white">{item.updatedBy}</td>
-                                            <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900 dark:text-white">{item.lastUpdated}</td>
+                                            <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">{item.stock}</td>
+                                            <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">{item.supplier}</td>
+                                            <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">{item.updatedBy}</td>
+                                            <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">{item.lastUpdated}</td>
                                             <td className="px-6 py-4 whitespace-nowrap text-center text-sm space-x-2">
-                                                <button className="text-blue-600 hover:text-blue-900 font-semibold px-2 py-1 rounded hover:bg-blue-50 dark:hover:bg-blue-900">Edit</button>
-                                                <button className="text-red-600 hover:text-red-900 font-semibold px-2 py-1 rounded hover:bg-red-50 dark:hover:bg-red-900">Delete</button>
+                                                <button className="text-blue-600 hover:text-blue-900 font-semibold px-2 py-1 rounded hover:bg-blue-50">Edit</button>
+                                                <button className="text-red-600 hover:text-red-900 font-semibold px-2 py-1 rounded hover:bg-red-50">Delete</button>
                                             </td>
                                         </tr>
                                     ))}
@@ -859,46 +828,82 @@ const WeatherInventorySystem = () => {
                         </div>
                         {filteredInventoryData.length === 0 && (
                             <div className="text-center py-8">
-                                <p className="text-gray-500 dark:text-gray-400">No assets found matching your search criteria.</p>
+                                <p className="text-gray-500">No assets found matching your search criteria.</p>
                             </div>
                         )}
                     </div>
                 )}
 
-                {activeTab === 'dashboard' && (
-                    <WehloDashboard />
+                {activeTab === 'suppliers' && (
+                    <div className="text-center py-12">
+                        <Package className="w-16 h-16 text-gray-400 mx-auto mb-4" />
+                        <h2 className="text-2xl font-bold text-gray-800 mb-2">Supplier Management</h2>
+                        <p className="text-gray-600">Manage suppliers and related information</p>
+                    </div>
                 )}
 
-                {activeTab === 'suppliers' && (
-                    <SuppliersManagement />
+                {activeTab === 'forms' && (
+                    <div className="text-center py-12">
+                        <Filter className="w-16 h-16 text-gray-400 mx-auto mb-4" />
+                        <h2 className="text-2xl font-bold text-gray-800 mb-2">Forms</h2>
+                        <p className="text-gray-600">Manage and submit various forms</p>
+                    </div>
                 )}
 
                 {activeTab === 'liquidationForm' && (
-                    <LiquidationForm />
+                    <div className="text-center py-12">
+                        <Filter className="w-16 h-16 text-gray-400 mx-auto mb-4" />
+                        <h2 className="text-2xl font-bold text-gray-800 mb-2">Liquidation Form</h2>
+                        <p className="text-gray-600">Manage and submit liquidation forms</p>
+                    </div>
                 )}
 
                 {activeTab === 'reimbursementForm' && (
-                    <ReimbursementForm />
+                    <div className="text-center py-12">
+                        <Filter className="w-16 h-16 text-gray-400 mx-auto mb-4" />
+                        <h2 className="text-2xl font-bold text-gray-800 mb-2">Reimbursement Form</h2>
+                        <p className="text-gray-600">Manage and submit reimbursement forms</p>
+                    </div>
                 )}
 
                 {activeTab === 'cashAdvanceForm' && (
-                    <CashAdvanceForm />
+                    <div className="text-center py-12">
+                        <Filter className="w-16 h-16 text-gray-400 mx-auto mb-4" />
+                        <h2 className="text-2xl font-bold text-gray-800 mb-2">Cash Advance Form</h2>
+                        <p className="text-gray-600">Manage and submit cash advance forms</p>
+                    </div>
                 )}
 
                 {activeTab === 'purchaseOrderForm' && (
-                    <PurchaseOrderForm />
+                    <div className="text-center py-12">
+                        <Filter className="w-16 h-16 text-gray-400 mx-auto mb-4" />
+                        <h2 className="text-2xl font-bold text-gray-800 mb-2">Purchase Order Form</h2>
+                        <p className="text-gray-600">Manage and submit purchase order forms</p>
+                    </div>
                 )}
 
                 {activeTab === 'purchaseOrders' && (
-                    <PurchaseOrders />
+                    <div className="text-center py-12">
+                        <TrendingUp className="w-16 h-16 text-gray-400 mx-auto mb-4" />
+                        <h2 className="text-2xl font-bold text-gray-800 mb-2">Purchase Orders</h2>
+                        <p className="text-gray-600">Manage purchase orders and track status</p>
+                    </div>
                 )}
 
                 {activeTab === 'userManagement' && (
-                    <UserManagement />
+                    <div className="text-center py-12">
+                        <Users className="w-16 h-16 text-gray-400 mx-auto mb-4" />
+                        <h2 className="text-2xl font-bold text-gray-800 mb-2">User Management</h2>
+                        <p className="text-gray-600">Manage user accounts and permissions</p>
+                    </div>
                 )}
 
                 {activeTab === 'settings' && (
-                    <Settings />
+                    <div className="text-center py-12">
+                        <Settings className="w-16 h-16 text-gray-400 mx-auto mb-4" />
+                        <h2 className="text-2xl font-bold text-gray-800 mb-2">System Settings</h2>
+                        <p className="text-gray-600">Configure your weather-themed inventory system</p>
+                    </div>
                 )}
             </main>
         </div>

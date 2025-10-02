@@ -1,14 +1,14 @@
 import React from 'react';
 import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
 import './App.css';
-import WeatherInventorySystem from './components/WeatherInventorySystem';
+import MainLayout from './components/MainLayout';
 import Settings from './components/Settings';
 
 function App() {
     return (
         <Router>
             <Routes>
-                <Route path="/" element={<WeatherInventorySystem />} />
+                <Route path="/" element={<MainLayout />} />
                 <Route path="/settings" element={<Settings />} />
             </Routes>
         </Router>
