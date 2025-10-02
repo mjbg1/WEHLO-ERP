@@ -185,7 +185,7 @@ const ReimbursementForm = () => {
                                         {reimbursement.description}
                                     </td>
                                     <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
-                                        ${reimbursement.amount.toLocaleString()}
+                                        ₱{reimbursement.amount.toLocaleString()}
                                     </td>
                                     <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
                                         {reimbursement.receiptNumber}
@@ -293,7 +293,7 @@ const ReimbursementForm = () => {
                                     </div>
 
                                     <div>
-                                        <label className="block text-sm font-medium text-gray-700">Amount ($)</label>
+                                        <label className="block text-sm font-medium text-gray-700">Amount (₱)</label>
                                         <input
                                             type="number"
                                             step="0.01"

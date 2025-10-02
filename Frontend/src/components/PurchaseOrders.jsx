@@ -116,7 +116,7 @@ const PurchaseOrders = () => {
                                     <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">{order.date}</td>
                                     <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">{order.supplier}</td>
                                     <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">{order.status}</td>
-                                    <td className="px-6 py-4 whitespace-nowrap text-sm text-right text-gray-900">${order.totalAmount.toLocaleString()}</td>
+                                    <td className="px-6 py-4 whitespace-nowrap text-sm text-right text-gray-900">₱{order.totalAmount.toLocaleString()}</td>
                                     <td className="px-6 py-4 whitespace-nowrap text-center text-sm font-medium">
                                         <button
                                             onClick={() => handleGenerateReport(order)}

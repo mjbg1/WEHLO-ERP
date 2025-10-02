@@ -177,7 +177,7 @@ const CashAdvanceForm = () => {
                                         {advance.purpose}
                                     </td>
                                     <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
-                                        ${advance.amount.toLocaleString()}
+                                        ₱{advance.amount.toLocaleString()}
                                     </td>
                                     <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
                                         {advance.repaymentTerms}

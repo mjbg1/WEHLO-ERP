@@ -14,7 +14,7 @@ const Settings = () => {
         language: 'en',
         timezone: 'UTC',
         dateFormat: 'MM/DD/YYYY',
-        currency: 'USD'
+        currency: 'PHP'
     });
 
     const handleSettingChange = (category, key, value) => {
@@ -157,6 +157,7 @@ const Settings = () => {
                                 <option value="USD">USD ($)</option>
                                 <option value="EUR">EUR (€)</option>
                                 <option value="GBP">GBP (£)</option>
+                                <option value="PHP">PHP (₱)</option>
                             </select>
                         </div>
                     </div>
