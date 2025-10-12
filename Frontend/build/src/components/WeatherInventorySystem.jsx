@@ -1,5 +1,8 @@
 import React, { useState } from 'react';
-import Header from "./Header/Header"
+import Header from "./Header/Header";
+import Sidebar from "./Sidebar/Sidebar";
+
+
 
 
 import {
@@ -13,6 +16,12 @@ import {
 //HEADER
 const [sidebarMinimized, setSidebarMinimized] = useState(false);
 const [searchTerm, setSearchTerm] = useState('');
+
+//SIDEBAR
+const [activeTab, setActiveTab] = useState('dashboard');
+const [formsDropdownOpen, setFormsDropdownOpen] = useState(false);
+
+//SIDEBAR_
 
 const WeatherInventorySystem = () => {
     const [activeTab, setActiveTab] = useState('dashboard');
@@ -737,15 +746,23 @@ const WeatherInventorySystem = () => {
         </div>
     );
 
- 
     //HEADER
-        <Header
-                sidebarMinimized={sidebarMinimized}
-                searchTerm={searchTerm}
-                setSearchTerm={setSearchTerm}
-            />
+<>
+    <Header
+        sidebarMinimized={sidebarMinimized}
+        searchTerm={searchTerm}
+        setSearchTerm={setSearchTerm}
+    />
+    <Sidebar
+        sidebarMinimized={sidebarMinimized}
+        setSidebarMinimized={setSidebarMinimized}
+        activeTab={activeTab}
+        setActiveTab={setActiveTab}
+        formsDropdownOpen={formsDropdownOpen}
+        setFormsDropdownOpen={setFormsDropdownOpen}
+    />
+</>
 
-   /////// 
 
     // Filter inventory data based on search term
     const filteredInventoryData = inventoryData.filter(item =>
@@ -757,12 +774,11 @@ const WeatherInventorySystem = () => {
 
     return (
         <div className="min-h-screen bg-gray-50">
-            <Sidebar />
         
-
-            <main className={`${sidebarMinimized ? 'ml-16' : 'ml-64'} p-6 transition-all duration-300`}>
+    <main className={`${sidebarMinimized ? 'ml-16' : 'ml-64'} p-6 transition-all duration-300`}>
                 {activeTab === 'dashboard' && <WehloDashboard />}
 
+        
                 {activeTab === 'asset' && (
                     <div className="p-4">
                         <h2 className="text-2xl font-bold text-gray-800 mb-4">Asset Management</h2>
