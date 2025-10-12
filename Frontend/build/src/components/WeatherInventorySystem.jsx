@@ -3,16 +3,16 @@ import Header from "./Header/Header";
 import Sidebar from "./Sidebar/Sidebar";
 import SidebarContent from "./Sidebar/SidebarContent/SidebarContent"
 import SummaryCard from "./SummaryCard/SummaryCard"
-
-
-
-
+import WeatherCard from "./WeatherCard/WeatherCard"
+import EquipmentHealthChart from './EquipmentHealthChart/EquipmentHealthChart';
 import {
     Sun, Cloud, CloudRain, CloudSnow, Eye,
     Package, TrendingUp, TrendingDown, AlertTriangle,
     Search, Filter, Plus, MoreVertical, Bell,
     Home, BarChart3, Settings, Users, LogOut
 } from 'lucide-react';
+
+
 
 
 //HEADER
@@ -26,7 +26,12 @@ const [formsDropdownOpen, setFormsDropdownOpen] = useState(false);
 //SIDEBAR CONTENT
 const [filteredInventoryData, setFilteredInventoryData] = useState([]);
 
-//SIDEBAR_
+//Inventory Highlights
+const inventoryHighlights = {
+    mostDeployedEquipment,
+    oldestActiveDevice,
+    nextRetirementDue,
+    };
 
 const WeatherInventorySystem = () => {
     const [activeTab, setActiveTab] = useState('dashboard');
@@ -187,74 +192,7 @@ const WeatherInventorySystem = () => {
         }
     };
 
-    const WeatherCard = ({ item }) => (
-        <div className={`${getWeatherBg(item.weather)} p-6 rounded-2xl shadow-lg transform hover:scale-105 transition-all duration-300 relative overflow-hidden`}>
-            {/* Weather particles animation */}
-            <div className="absolute inset-0 pointer-events-none">
-                {item.weather === 'rainy' && (
-                    <div className="absolute inset-0">
-                        {[...Array(20)].map((_, i) => (
-                            <div
-                                key={i}
-                                className="absolute w-px h-4 bg-blue-400 opacity-60 animate-pulse"
-                                style={{
-                                    left: `${Math.random() * 100}%`,
-                                    top: `${Math.random() * 100}%`,
-                                    animationDelay: `${Math.random() * 2}s`
-                                }}
-                            />
-                        ))}
-                    </div>
-                )}
-                {item.weather === 'stormy' && (
-                    <div className="absolute inset-0 bg-gradient-to-br from-transparent to-black opacity-20 animate-pulse" />
-                )}
-            </div>
 
-            <div className="relative z-10">
-                <div className="flex justify-between items-start mb-4">
-                    <div className="text-4xl mb-2">{item.image}</div>
-                    <div className="flex items-center space-x-2">
-                        {getWeatherIcon(item.weather)}
-                        <MoreVertical className="w-5 h-5 text-gray-600" />
-                    </div>
-                </div>
-
-                <h3 className="font-bold text-lg text-gray-800 mb-2">{item.name}</h3>
-                <p className="text-sm text-gray-600 mb-3">{item.category}</p>
-
-                <div className="space-y-2">
-                    <div className="flex justify-between items-center">
-                        <span className="text-sm font-medium text-gray-700">Stock Level</span>
-                        <span className="font-bold text-lg">{item.stock}</span>
-                    </div>
-
-                    <div className="w-full bg-white bg-opacity-50 rounded-full h-2">
-                        <div
-                            className="bg-white h-2 rounded-full transition-all duration-500"
-                            style={{ width: `${Math.min(item.stock, 100)}%` }}
-                        />
-                    </div>
-
-                    <div className="flex justify-between items-center text-sm">
-                        <span className="text-gray-700">Demand</span>
-                        <span className={`font-semibold ${getTemperatureColor(item.demand)} flex items-center`}>
-                            {item.demand === 'hot' && <TrendingUp className="w-4 h-4 mr-1" />}
-                            {item.demand === 'cold' && <TrendingDown className="w-4 h-4 mr-1" />}
-                            {item.demand}
-                        </span>
-                    </div>
-                </div>
-
-                {item.stock <= item.reorderPoint && (
-                    <div className="mt-3 flex items-center space-x-2 text-red-600">
-                        <AlertTriangle className="w-4 h-4" />
-                        <span className="text-sm font-medium">Reorder Alert</span>
-                    </div>
-                )}
-            </div>
-        </div>
-    );
 
     const WehloDashboard = () => {
         // Sample static data for the dashboard
@@ -325,79 +263,33 @@ const WeatherInventorySystem = () => {
             const nextRetirement = upcomingRetirements.reduce((next, item) => (new Date(item.retirementDate) < new Date(next.retirementDate) ? item : next), upcomingRetirements[0]);
             return `${nextRetirement.name} (EOL: ${nextRetirement.retirementDate})`;
         })();
+    
 
-        const inventoryHighlights = {
-            mostDeployedEquipment,
-            oldestActiveDevice,
-            nextRetirementDue,
-        };
 
         // Simple line chart for Equipment Health Trends using SVG
-        const EquipmentHealthChart = () => {
-            const maxOperational = 100;
-            const width = 300;
-            const height = 100;
-            const padding = 30;
-
-            // Calculate points for operational line
-            const pointsOperational = equipmentHealthTrends.dataPoints.map((point, i) => {
-                const x = padding + (i * (width - padding * 2)) / (equipmentHealthTrends.dataPoints.length - 1);
-                const y = height - (point.operational / maxOperational) * (height - padding);
-                return [x, y];
-            });
-
-            // Calculate points for maintenance line
-            const pointsMaintenance = equipmentHealthTrends.dataPoints.map((point, i) => {
-                const x = padding + (i * (width - padding * 2)) / (equipmentHealthTrends.dataPoints.length - 1);
-                const y = height - (point.maintenance / maxOperational) * (height - padding);
-                return [x, y];
-            });
-
-            // Calculate points for downtime line
-            const pointsDowntime = equipmentHealthTrends.dataPoints.map((point, i) => {
-                const x = padding + (i * (width - padding * 2)) / (equipmentHealthTrends.dataPoints.length - 1);
-                const y = height - (point.downtime / maxOperational) * (height - padding);
-                return [x, y];
-            });
-
-            // Helper to create SVG path string from points
-            const createPath = (points) => {
-                return points.map((p, i) => (i === 0 ? `M${p[0]},${p[1]}` : `L${p[0]},${p[1]}`)).join(' ');
-            };
-
-            return (
-                <svg width={width} height={height} className="bg-white rounded shadow p-2">
-                    {/* Axes */}
-                    <line x1={padding} y1={height - padding} x2={width - padding} y2={height - padding} stroke="#ccc" />
-                    <line x1={padding} y1={padding} x2={padding} y2={height - padding} stroke="#ccc" />
-
-                    {/* Operational line */}
-                    <path d={createPath(pointsOperational)} fill="none" stroke="green" strokeWidth="2" />
-                    {/* Maintenance line */}
-                    <path d={createPath(pointsMaintenance)} fill="none" stroke="orange" strokeWidth="2" />
-                    {/* Downtime line */}
-                    <path d={createPath(pointsDowntime)} fill="none" stroke="red" strokeWidth="2" />
-
-                    {/* Legend */}
-                    <rect x={width - 110} y={padding} width={10} height={10} fill="green" />
-                    <text x={width - 95} y={padding + 10} fontSize="10">Operational</text>
-                    <rect x={width - 110} y={padding + 15} width={10} height={10} fill="orange" />
-                    <text x={width - 95} y={padding + 25} fontSize="10">Maintenance</text>
-                    <rect x={width - 110} y={padding + 30} width={10} height={10} fill="red" />
-                    <text x={width - 95} y={padding + 40} fontSize="10">Downtime</text>
-                </svg>
-            );
-        };
-
+     
+    }
        
 
-    //HEADER
-<>
+
+    <>
+
+    {/*EQUIPMENT HEALTH CHART*/}
+    <EquipmentHealthChart dataPoints={equipmentHealthTrends.dataPoints} />
+
+    {/*WEATHER CARD*/}
+    {weatherData.map((item) => (
+        <WeatherCard key={item.id} item={item} />
+    ))}
+
+     {/*HEADER*/}
     <Header
         sidebarMinimized={sidebarMinimized}
         searchTerm={searchTerm}
         setSearchTerm={setSearchTerm}
     />
+
+     {/*SIDEBAR*/}
       <Sidebar
         sidebarMinimized={sidebarMinimized}
         setSidebarMinimized={setSidebarMinimized}
@@ -406,12 +298,13 @@ const WeatherInventorySystem = () => {
         formsDropdownOpen={formsDropdownOpen}
         setFormsDropdownOpen={setFormsDropdownOpen}
       />
-        {/*FORMS > Liquidation, Reimbursement, Cash Advance*/}
+        {/* SIDEBAR CONTENT FORMS > Liquidation, Reimbursement, Cash Advance*/}
       <SidebarContent
         sidebarMinimized={sidebarMinimized}
         activeTab={activeTab}
         filteredInventoryData={filteredInventoryData}
       />
+       {/*SUMMARY CARD*/}
       <SummaryCard
         title="Total Active Assets"
         value={summaryStats.totalActiveAssets}
