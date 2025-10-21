@@ -199,18 +199,18 @@ const Dashboard = ({ inventoryData = [], ordersData = [], userData = [] }) => {
 
     // Metric Card Component
     const MetricCard = ({ title, value, icon, color, trend }) => (
-        <div className={`bg-white dark:bg-gray-900 rounded-lg shadow-md p-6 border-l-4 ${color}`}>
+        <div className={`bg-white dark:bg-gray-800 rounded-lg shadow-md p-6 border-l-4 ${color}`}>
             <div className="flex items-center justify-between">
                 <div>
                     <p className="text-sm font-medium text-gray-600 dark:text-gray-300">{title}</p>
-                    <p className="text-2xl font-bold text-gray-900 dark:text-white">{value}</p>
+                    <p className="text-2xl font-bold text-gray-900 dark:text-gray-200">{value}</p>
                     {trend && (
-                        <p className={`text-sm ${trend > 0 ? 'text-green-600' : 'text-red-600'}`}>
+                        <p className={`text-sm ${trend > 0 ? 'text-green-600 dark:text-green-400' : 'text-red-600 dark:text-red-400'}`}>
                             {trend > 0 ? '↑' : '↓'} {Math.abs(trend)}%
                         </p>
                     )}
                 </div>
-                <div className={`p-3 rounded-full ${color.replace('border', 'bg').replace('500', '100')}`}>
+                <div className={`p-3 rounded-full ${color.replace('border', 'bg').replace('500', '100')} dark:${color.replace('border', 'bg').replace('500', '900')}`}>
                     {icon}
                 </div>
             </div>
@@ -219,18 +219,18 @@ const Dashboard = ({ inventoryData = [], ordersData = [], userData = [] }) => {
 
     // Chart Component
     const Chart = ({ data, title, type }) => (
-        <div className="bg-white dark:bg-gray-900 rounded-lg shadow-md p-6">
-            <h3 className="text-lg font-semibold mb-4 text-gray-900 dark:text-white">{title}</h3>
+        <div className="bg-white dark:bg-gray-800 rounded-lg shadow-md p-6">
+            <h3 className="text-lg font-semibold text-gray-900 dark:text-gray-200 mb-4">{title}</h3>
             <div className="h-64">
                 {type === 'bar' ? (
                     <div className="flex items-end space-x-2 h-full">
                         {data.map((item, index) => (
                             <div key={index} className="flex-1">
                                 <div 
-                                    className="bg-blue-500 w-full transition-all duration-300 hover:bg-blue-600"
+                                    className="bg-blue-500 dark:bg-blue-400 w-full transition-all duration-300 hover:bg-blue-600 dark:hover:bg-blue-300"
                                     style={{ height: `${(item.value / Math.max(...data.map(d => d.value))) * 100}%` }}
                                 />
-                                <p className="text-xs text-center mt-1">{item.label}</p>
+                                <p className="text-xs text-center mt-1 text-gray-900 dark:text-gray-300">{item.label}</p>
                             </div>
                         ))}
                     </div>
@@ -238,8 +238,8 @@ const Dashboard = ({ inventoryData = [], ordersData = [], userData = [] }) => {
                     <div className="space-y-2">
                         {data.map((item, index) => (
                             <div key={index} className="flex justify-between items-center">
-                                <span className="text-sm text-gray-900 dark:text-white">{item.name}</span>
-                                <span className="text-sm font-semibold text-gray-900 dark:text-white">{item.value}</span>
+                                <span className="text-sm text-gray-900 dark:text-gray-300">{item.name}</span>
+                                <span className="text-sm font-semibold text-gray-900 dark:text-gray-200">{item.value}</span>
                             </div>
                         ))}
                     </div>
@@ -251,19 +251,40 @@ const Dashboard = ({ inventoryData = [], ordersData = [], userData = [] }) => {
     // Alert Component
     const AlertItem = ({ alert, type }) => {
         const alertColors = {
-            critical: 'bg-red-100 border-red-500 text-red-700',
-            warning: 'bg-yellow-100 border-yellow-500 text-yellow-700',
-            info: 'bg-blue-100 border-blue-500 text-blue-700',
-            success: 'bg-green-100 border-green-500 text-green-700'
+            critical: 'bg-red-100 border-red-500 text-red-700 dark:bg-red-900 dark:border-red-400 dark:text-red-200',
+            warning: 'bg-yellow-100 border-yellow-500 text-yellow-700 dark:bg-yellow-900 dark:border-yellow-400 dark:text-yellow-200',
+            info: 'bg-blue-100 border-blue-500 text-blue-700 dark:bg-blue-900 dark:border-blue-400 dark:text-blue-200',
+            success: 'bg-green-100 border-green-500 text-green-700 dark:bg-green-900 dark:border-green-400 dark:text-green-200'
+        };
+
+        const iconColors = {
+            critical: 'text-red-500 dark:text-red-400',
+            warning: 'text-yellow-500 dark:text-yellow-400',
+            info: 'text-blue-500 dark:text-blue-400',
+            success: 'text-green-500 dark:text-green-400'
+        };
+
+        const textColors = {
+            critical: 'text-red-700 dark:text-red-200',
+            warning: 'text-yellow-700 dark:text-yellow-200',
+            info: 'text-blue-700 dark:text-blue-200',
+            success: 'text-green-700 dark:text-green-200'
+        };
+
+        const timeColors = {
+            critical: 'text-red-500 dark:text-red-400',
+            warning: 'text-yellow-500 dark:text-yellow-400',
+            info: 'text-blue-500 dark:text-blue-400',
+            success: 'text-green-500 dark:text-green-400'
         };
 
         return (
             <div className={`p-4 rounded-lg border-l-4 ${alertColors[type]}`}>
                 <div className="flex items-center">
-                    <AlertCircle className="w-5 h-5 mr-2" />
-                    <span className="font-medium">{alert.message || alert}</span>
+                    <AlertCircle className={`w-5 h-5 mr-2 ${iconColors[type]}`} />
+                    <span className={`font-medium ${textColors[type]}`}>{alert.message || alert}</span>
                 </div>
-                {alert.time && <p className="text-sm mt-1">{alert.time}</p>}
+                {alert.time && <p className={`text-sm mt-1 ${timeColors[type]}`}>{alert.time}</p>}
             </div>
         );
     };
@@ -272,7 +293,7 @@ const Dashboard = ({ inventoryData = [], ordersData = [], userData = [] }) => {
     const QuickActionButton = ({ icon, label, onClick, color }) => (
         <button
             onClick={() => handleQuickAction(label)}
-            className={`flex items-center space-x-2 px-4 py-2 rounded-lg text-white ${color} hover:opacity-90 transition-opacity`}
+            className={`flex items-center space-x-2 px-4 py-2 rounded-lg text-white ${color} hover:opacity-90 dark:hover:opacity-80 transition-opacity`}
         >
             {icon}
             <span>{label}</span>
@@ -280,12 +301,12 @@ const Dashboard = ({ inventoryData = [], ordersData = [], userData = [] }) => {
     );
 
     return (
-        <div className="min-h-screen bg-gray-50 p-6">
+        <div className="min-h-screen bg-gray-50 dark:bg-gray-900 p-6">
             <div className="max-w-7xl mx-auto">
                 {/* Header */}
             <div className="mb-8">
                 <h1 className="text-3xl font-bold text-gray-900 dark:text-white flex items-center">
-                    <Home className="w-8 h-8 mr-2" />
+                    <Home className="w-8 h-8 mr-2 dark:text-gray-400" />
                     🏠 Dashboard
                 </h1>
                 <p className="text-gray-600 dark:text-gray-300 mt-2">Comprehensive inventory management overview</p>
@@ -293,8 +314,8 @@ const Dashboard = ({ inventoryData = [], ordersData = [], userData = [] }) => {
 
                 {/* Overview Metrics */}
                 <section className="mb-8">
-                    <h2 className="text-2xl font-semibold mb-4 flex items-center">
-                        <BarChart3 className="w-6 h-6 mr-2" />
+                    <h2 className="text-2xl font-semibold text-gray-900 dark:text-white mb-4 flex items-center">
+                        <BarChart3 className="w-6 h-6 mr-2 dark:text-gray-400" />
                         📊 Overview Metrics
                     </h2>
                     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-4">
@@ -333,8 +354,8 @@ const Dashboard = ({ inventoryData = [], ordersData = [], userData = [] }) => {
 
                 {/* Analytics Widgets */}
                 <section className="mb-8">
-                    <h2 className="text-2xl font-semibold mb-4 flex items-center">
-                        <TrendingUp className="w-6 h-6 mr-2" />
+                    <h2 className="text-2xl font-semibold text-gray-900 dark:text-gray-200 mb-4 flex items-center">
+                        <TrendingUp className="w-6 h-6 mr-2 dark:text-gray-400" />
                         📈 Analytics Widgets
                     </h2>
                     <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
@@ -357,3 +378,83 @@ const Dashboard = ({ inventoryData = [], ordersData = [], userData = [] }) => {
                             title="Purchase Trends"
                             data={dashboardData.analytics.purchaseTrends || []}
                             type="bar"
+                        />
+                    </div>
+                </section>
+
+                {/* Alerts & Notifications */}
+                <section className="mb-8">
+                    <h2 className="text-2xl font-semibold text-gray-900 dark:text-white mb-4 flex items-center">
+                        <Bell className="w-6 h-6 mr-2 dark:text-gray-400" />
+                        🔔 Alerts & Notifications
+                    </h2>
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div className="bg-white dark:bg-gray-800 rounded-lg shadow-md p-6">
+                    <h3 className="text-lg font-semibold text-gray-900 dark:text-gray-200 mb-4">System Notifications</h3>
+                    <div className="space-y-3">
+                        {dashboardData.alerts.systemNotifications.map((notification, index) => (
+                            <AlertItem key={index} alert={notification} type={notification.type} />
+                        ))}
+                    </div>
+                </div>
+                <div className="bg-white dark:bg-gray-800 rounded-lg shadow-md p-6">
+                    <h3 className="text-lg font-semibold text-gray-900 dark:text-gray-200 mb-4">Workflow Alerts</h3>
+                    <div className="space-y-3">
+                        {dashboardData.alerts.workflowAlerts.map((alert, index) => (
+                            <AlertItem key={index} alert={alert} type={alert.type} />
+                        ))}
+                    </div>
+                </div>
+                    </div>
+                </section>
+
+                {/* Recent Activities */}
+                <section className="mb-8">
+                    <h2 className="text-2xl font-semibold text-gray-900 dark:text-white mb-4 flex items-center">
+                        <Activity className="w-6 h-6 mr-2 dark:text-gray-400" />
+                        📋 Recent Activities
+                    </h2>
+                    <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                <div className="bg-white dark:bg-gray-800 rounded-lg shadow-md p-6">
+                    <h3 className="text-lg font-semibold text-gray-900 dark:text-gray-200 mb-4">Latest Transactions</h3>
+                    <div className="space-y-3">
+                        {dashboardData.recentActivities.latestTransactions.map((transaction, index) => (
+                            <div key={index} className="flex justify-between items-center p-3 bg-gray-50 dark:bg-gray-700 rounded">
+                                <span className="text-sm text-gray-900 dark:text-gray-300">{transaction.type} #{transaction.id}</span>
+                                <span className="text-sm font-semibold text-gray-900 dark:text-gray-200">${transaction.amount}</span>
+                            </div>
+                        ))}
+                    </div>
+                </div>
+                <div className="bg-white dark:bg-gray-800 rounded-lg shadow-md p-6">
+                    <h3 className="text-lg font-semibold text-gray-900 dark:text-gray-200 mb-4">Recent User Actions</h3>
+                    <div className="space-y-3">
+                        {dashboardData.recentActivities.recentUserActions.map((action, index) => (
+                            <div key={index} className="flex justify-between items-center p-3 bg-gray-50 dark:bg-gray-700 rounded">
+                                <span className="text-sm text-gray-900 dark:text-gray-300">{action.user}</span>
+                                <span className="text-sm text-gray-600 dark:text-gray-400">{action.time}</span>
+                            </div>
+                        ))}
+                    </div>
+                </div>
+                    </div>
+                </section>
+
+                {/* Quick Actions */}
+                <section className="mb-8">
+                <h2 className="text-2xl font-semibold text-gray-900 dark:text-gray-200 mb-4 flex items-center">
+                    <Zap className="w-6 h-6 mr-2 dark:text-gray-400" />
+                    ⚡ Quick Actions
+                </h2>
+                    <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                        <QuickActionButton icon={<PlusCircle className="w-5 h-5" />} label="New Purchase Order" color="bg-blue-600" />
+                        <QuickActionButton icon={<FileText className="w-5 h-5" />} label="Create Inventory Report" color="bg-green-600" />
+                        <QuickActionButton icon={<Users className="w-5 h-5" />} label="Manage Users" color="bg-purple-600" />
+                    </div>
+                </section>
+            </div>
+        </div>
+    );
+};
+
+export default Dashboard;

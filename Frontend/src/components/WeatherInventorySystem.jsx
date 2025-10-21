@@ -656,8 +656,8 @@ const WeatherInventorySystem = () => {
                                 <button
                                     onClick={() => setActiveTab('liquidationForm')}
                                     className={`w-full text-left px-4 py-2 rounded-lg transition-colors ${activeTab === 'liquidationForm'
-                                        ? 'bg-blue-50 text-blue-700'
-                                        : 'text-gray-600 hover:bg-gray-50'
+                                        ? 'bg-blue-50 dark:bg-blue-900 text-blue-700 dark:text-white'
+                                        : 'text-gray-600 dark:text-white hover:bg-gray-50 dark:hover:bg-gray-800'
                                         }`}
                                 >
                                     Liquidation Form
@@ -665,8 +665,8 @@ const WeatherInventorySystem = () => {
                                 <button
                                     onClick={() => setActiveTab('reimbursementForm')}
                                     className={`w-full text-left px-4 py-2 rounded-lg transition-colors ${activeTab === 'reimbursementForm'
-                                        ? 'bg-blue-50 text-blue-700'
-                                        : 'text-gray-600 hover:bg-gray-50'
+                                        ? 'bg-blue-50 dark:bg-blue-900 text-blue-700 dark:text-white'
+                                        : 'text-gray-600 dark:text-white hover:bg-gray-50 dark:hover:bg-gray-800'
                                         }`}
                                 >
                                     Reimbursement Form
@@ -674,8 +674,8 @@ const WeatherInventorySystem = () => {
                                 <button
                                     onClick={() => setActiveTab('cashAdvanceForm')}
                                     className={`w-full text-left px-4 py-2 rounded-lg transition-colors ${activeTab === 'cashAdvanceForm'
-                                        ? 'bg-blue-50 text-blue-700'
-                                        : 'text-gray-600 hover:bg-gray-50'
+                                        ? 'bg-blue-50 dark:bg-blue-900 text-blue-700 dark:text-white'
+                                        : 'text-gray-600 dark:text-white hover:bg-gray-50 dark:hover:bg-gray-800'
                                         }`}
                                 >
                                     Cash Advance Form
@@ -683,8 +683,8 @@ const WeatherInventorySystem = () => {
                                 <button
                                     onClick={() => setActiveTab('purchaseOrderForm')}
                                     className={`w-full text-left px-4 py-2 rounded-lg transition-colors ${activeTab === 'purchaseOrderForm'
-                                        ? 'bg-blue-50 text-blue-700'
-                                        : 'text-gray-600 hover:bg-gray-50'
+                                        ? 'bg-blue-50 dark:bg-blue-900 text-blue-700 dark:text-white'
+                                        : 'text-gray-600 dark:text-white hover:bg-gray-50 dark:hover:bg-gray-800'
                                         }`}
                                 >
                                     Purchase Order Form
