@@ -33,14 +33,14 @@ const Settings = () => {
 
     return (
         <div className="p-6">
-            <h2 className="text-2xl font-bold text-gray-800 mb-6">System Settings</h2>
+            <h2 className="text-2xl font-bold text-gray-800 dark:text-white mb-6">System Settings</h2>
 
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
                 {/* Notifications Settings */}
-                <div className="bg-white dark:bg-gray-800 rounded-lg shadow-md p-6">
+                <div className="bg-white dark:bg-white rounded-lg shadow-md p-6">
                     <div className="flex items-center mb-4">
                         <Bell className="w-5 h-5 text-blue-600 mr-2" />
-                        <h3 className="text-lg font-semibold text-gray-800 dark:text-white">Notifications</h3>
+                        <h3 className="text-lg font-semibold text-gray-800 dark:text-black">Notifications</h3>
                     </div>
 
                     <div className="space-y-4">

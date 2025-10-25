@@ -124,7 +124,7 @@ const LiquidationForm = () => {
 
             <div className="mb-6">
                 <div className="relative">
-                    <Search className="w-5 h-5 text-gray-400 dark:text-gray-500 absolute left-3 top-1/2 transform -translate-y-1/2" />
+                    <Search className="w-5 h-5 text-gray-400 dark:text-white absolute left-3 top-1/2 transform -translate-y-1/2" />
                     <input
                         type="text"
                         placeholder="Search liquidations..."
