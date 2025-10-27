@@ -29,6 +29,7 @@ const WeatherInventorySystem = () => {
     const [modalMode, setModalMode] = useState('add');
     const [selectedAsset, setSelectedAsset] = useState(null);
     const [theme, setTheme] = useTheme();
+    const [isNotificationsOpen, setIsNotificationsOpen] = useState(false);
     const [formData, setFormData] = useState({
         name: '',
         model: '',
@@ -46,6 +47,24 @@ const WeatherInventorySystem = () => {
     });
 
     const [highlightActive, setHighlightActive] = useState(false);
+
+    // Alerts and Notifications data
+    const alerts = {
+        urgent: ["Anemometer WTH-012 offline >24hrs"],
+        upcomingMaintenance: {
+            calibrationsDue: 5,
+            batteryReplacementsOverdue: 2,
+        },
+        systemNotifications: [
+            { message: "Equipment health below 85%", type: "critical", time: "2 hours ago" },
+            { message: "Maintenance due exceeds 20 devices", type: "warning", time: "1 day ago" },
+            { message: "New supplier added: TechCorp Inc.", type: "info", time: "3 days ago" },
+        ],
+        workflowAlerts: [
+            { message: "Purchase order #1234 approved", type: "success", time: "5 hours ago" },
+            { message: "Asset WTH-045 requires calibration", type: "warning", time: "1 week ago" },
+        ],
+    };
 
     const dashboardRef = useRef(null);
     const assetsRef = useRef(null);
@@ -743,34 +762,97 @@ const WeatherInventorySystem = () => {
         );
     };
 
-    const Header = () => (
-        <div className={`bg-white dark:bg-gray-900 shadow-sm border-b border-gray-200 dark:border-gray-700 px-6 py-4 ${sidebarMinimized ? 'ml-16' : 'ml-64'} transition-all duration-300`}>
-            <div className="flex items-center justify-between">
-                <div className="flex items-center space-x-4">
-                    <div className="relative">
-                        <Search className="w-5 h-5 text-gray-400 dark:text-gray-500 absolute left-3 top-1/2 transform -translate-y-1/2" />
-                        <input
-                            type="text"
-                            placeholder="Search assets..."
-                            value={searchTerm}
-                            onChange={(e) => setSearchTerm(e.target.value)}
-                            className="pl-10 pr-4 py-2 bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent text-gray-900 dark:text-white"
-                        />
-                    </div>
-                    <button className="p-2 text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800 rounded-lg">
-                        <Filter className="w-5 h-5" />
-                    </button>
-                </div>
+    const Header = () => {
+        const AlertItem = ({ alert, type }) => {
+            const alertColors = {
+                critical: 'bg-red-100 border-red-500 text-red-700 dark:bg-red-900 dark:border-red-400 dark:text-red-200',
+                warning: 'bg-yellow-100 border-yellow-500 text-yellow-700 dark:bg-yellow-900 dark:border-yellow-400 dark:text-yellow-200',
+                info: 'bg-blue-100 border-blue-500 text-blue-700 dark:bg-blue-900 dark:border-blue-400 dark:text-blue-200',
+                success: 'bg-green-100 border-green-500 text-green-700 dark:bg-green-900 dark:border-green-400 dark:text-green-200',
+            };
+            const iconColors = {
+                critical: 'text-red-600',
+                warning: 'text-yellow-600',
+                info: 'text-blue-600',
+                success: 'text-green-600',
+            };
+            const textColors = {
+                critical: 'text-red-700 dark:text-red-200',
+                warning: 'text-yellow-700 dark:text-yellow-200',
+                info: 'text-blue-700 dark:text-blue-200',
+                success: 'text-green-700 dark:text-green-200',
+            };
+            const timeColors = {
+                critical: 'text-red-600 dark:text-red-300',
+                warning: 'text-yellow-600 dark:text-yellow-300',
+                info: 'text-blue-600 dark:text-blue-300',
+                success: 'text-green-600 dark:text-green-300',
+            };
 
-                <div className="flex items-center space-x-4">
-                    <button className="p-2 text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800 rounded-lg relative">
-                        <Bell className="w-5 h-5" />
-                        <span className="absolute -top-1 -right-1 w-3 h-3 bg-red-500 rounded-full"></span>
-                    </button>
+            return (
+                <div className={`p-4 rounded-lg border-l-4 ${alertColors[type]} mb-2`}>
+                    <div className="flex items-center">
+                        <AlertTriangle className={`w-5 h-5 mr-2 ${iconColors[type]}`} />
+                        <span className={`font-medium ${textColors[type]}`}>{alert.message || alert}</span>
+                    </div>
+                    {alert.time && <p className={`text-sm mt-1 ${timeColors[type]}`}>{alert.time}</p>}
+                </div>
+            );
+        };
+
+        return (
+            <div className={`bg-white dark:bg-gray-900 shadow-sm border-b border-gray-200 dark:border-gray-700 px-6 py-4 ${sidebarMinimized ? 'ml-16' : 'ml-64'} transition-all duration-300`}>
+                <div className="flex items-center justify-between">
+                    <div className="flex items-center space-x-4">
+                        <div className="relative">
+                            <Search className="w-5 h-5 text-gray-400 dark:text-gray-500 absolute left-3 top-1/2 transform -translate-y-1/2" />
+                            <input
+                                type="text"
+                                placeholder="Search assets..."
+                                value={searchTerm}
+                                onChange={(e) => setSearchTerm(e.target.value)}
+                                className="pl-10 pr-4 py-2 bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent text-gray-900 dark:text-white"
+                            />
+                        </div>
+                        <button className="p-2 text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800 rounded-lg">
+                            <Filter className="w-5 h-5" />
+                        </button>
+                    </div>
+
+                    <div className="flex items-center space-x-4">
+                        <div className="relative">
+                            <button
+                                onClick={() => setIsNotificationsOpen(!isNotificationsOpen)}
+                                className="p-2 text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800 rounded-lg relative"
+                            >
+                                <Bell className="w-5 h-5" />
+                                <span className="absolute -top-1 -right-1 w-3 h-3 bg-red-500 rounded-full"></span>
+                            </button>
+                            {isNotificationsOpen && (
+                                <div className="absolute right-0 mt-2 w-80 bg-white dark:bg-gray-800 rounded-lg shadow-lg border border-gray-200 dark:border-gray-700 z-50">
+                                    <div className="p-4 border-b border-gray-200 dark:border-gray-700">
+                                        <h3 className="text-lg font-semibold text-gray-900 dark:text-white">Notifications</h3>
+                                    </div>
+                                    <div className="max-h-96 overflow-y-auto">
+                                        <div className="p-4">
+                                            <h4 className="font-semibold mb-3 text-gray-900 dark:text-white">System Notifications</h4>
+                                            {alerts.systemNotifications.map((notification, index) => (
+                                                <AlertItem key={index} alert={notification} type={notification.type} />
+                                            ))}
+                                            <h4 className="font-semibold mb-3 mt-6 text-gray-900 dark:text-white">Workflow Alerts</h4>
+                                            {alerts.workflowAlerts.map((alert, index) => (
+                                                <AlertItem key={index} alert={alert} type={alert.type} />
+                                            ))}
+                                        </div>
+                                    </div>
+                                </div>
+                            )}
+                        </div>
+                    </div>
                 </div>
             </div>
-        </div>
-    );
+        );
+    };
 
     // Filter inventory data based on search term
     const filteredInventoryData = inventoryData.filter(item =>

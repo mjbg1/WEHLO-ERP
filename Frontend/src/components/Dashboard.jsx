@@ -203,7 +203,7 @@ const Dashboard = ({ inventoryData = [], ordersData = [], userData = [] }) => {
             <div className="flex items-center justify-between">
                 <div>
                     <p className="text-sm font-medium text-gray-600 dark:text-gray-300">{title}</p>
-                    <p className="text-2xl font-bold text-gray-900 dark:text-gray-200">{value}</p>
+                    <p className="text-2xl font-bold text-gray-900 dark:text-white">{value}</p>
                     {trend && (
                         <p className={`text-sm ${trend > 0 ? 'text-green-600 dark:text-green-400' : 'text-red-600 dark:text-red-400'}`}>
                             {trend > 0 ? '↑' : '↓'} {Math.abs(trend)}%
@@ -220,7 +220,7 @@ const Dashboard = ({ inventoryData = [], ordersData = [], userData = [] }) => {
     // Chart Component
     const Chart = ({ data, title, type }) => (
         <div className="bg-white dark:bg-gray-800 rounded-lg shadow-md p-6">
-            <h3 className="text-lg font-semibold text-gray-900 dark:text-gray-200 mb-4">{title}</h3>
+            <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-4">{title}</h3>
             <div className="h-64">
                 {type === 'bar' ? (
                     <div className="flex items-end space-x-2 h-full">
@@ -239,7 +239,6 @@ const Dashboard = ({ inventoryData = [], ordersData = [], userData = [] }) => {
                         {data.map((item, index) => (
                             <div key={index} className="flex justify-between items-center">
                                 <span className="text-sm text-gray-900 dark:text-gray-300">{item.name}</span>
-                                <span className="text-sm font-semibold text-gray-900 dark:text-gray-200">{item.value}</span>
                             </div>
                         ))}
                     </div>
@@ -301,7 +300,7 @@ const Dashboard = ({ inventoryData = [], ordersData = [], userData = [] }) => {
     );
 
     return (
-        <div className="min-h-screen bg-gray-50 dark:bg-gray-900 p-6">
+        <div className="min-h-screen p-6 bg-gray-50 dark:bg-gray-900">
             <div className="max-w-7xl mx-auto">
                 {/* Header */}
             <div className="mb-8">
@@ -309,7 +308,7 @@ const Dashboard = ({ inventoryData = [], ordersData = [], userData = [] }) => {
                     <Home className="w-8 h-8 mr-2 dark:text-gray-400" />
                     🏠 Dashboard
                 </h1>
-                <p className="text-gray-600 dark:text-gray-300 mt-2">Comprehensive inventory management overview</p>
+                <p className="text-gray-600 dark:text-white mt-2">Comprehensive inventory management overview</p>
             </div>
 
                 {/* Overview Metrics */}
@@ -354,7 +353,7 @@ const Dashboard = ({ inventoryData = [], ordersData = [], userData = [] }) => {
 
                 {/* Analytics Widgets */}
                 <section className="mb-8">
-                    <h2 className="text-2xl font-semibold text-gray-900 dark:text-gray-200 mb-4 flex items-center">
+                    <h2 className="text-2xl font-semibold text-gray-900 dark:text-white mb-4 flex items-center">
                         <TrendingUp className="w-6 h-6 mr-2 dark:text-gray-400" />
                         📈 Analytics Widgets
                     </h2>
@@ -390,7 +389,7 @@ const Dashboard = ({ inventoryData = [], ordersData = [], userData = [] }) => {
                     </h2>
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 <div className="bg-white dark:bg-gray-800 rounded-lg shadow-md p-6">
-                    <h3 className="text-lg font-semibold text-gray-900 dark:text-gray-200 mb-4">System Notifications</h3>
+                    <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-4">System Notifications</h3>
                     <div className="space-y-3">
                         {dashboardData.alerts.systemNotifications.map((notification, index) => (
                             <AlertItem key={index} alert={notification} type={notification.type} />
@@ -398,7 +397,7 @@ const Dashboard = ({ inventoryData = [], ordersData = [], userData = [] }) => {
                     </div>
                 </div>
                 <div className="bg-white dark:bg-gray-800 rounded-lg shadow-md p-6">
-                    <h3 className="text-lg font-semibold text-gray-900 dark:text-gray-200 mb-4">Workflow Alerts</h3>
+                    <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-4">Workflow Alerts</h3>
                     <div className="space-y-3">
                         {dashboardData.alerts.workflowAlerts.map((alert, index) => (
                             <AlertItem key={index} alert={alert} type={alert.type} />
@@ -416,18 +415,18 @@ const Dashboard = ({ inventoryData = [], ordersData = [], userData = [] }) => {
                     </h2>
                     <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
                 <div className="bg-white dark:bg-gray-800 rounded-lg shadow-md p-6">
-                    <h3 className="text-lg font-semibold text-gray-900 dark:text-gray-200 mb-4">Latest Transactions</h3>
+                    <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-4">Latest Transactions</h3>
                     <div className="space-y-3">
                         {dashboardData.recentActivities.latestTransactions.map((transaction, index) => (
                             <div key={index} className="flex justify-between items-center p-3 bg-gray-50 dark:bg-gray-700 rounded">
                                 <span className="text-sm text-gray-900 dark:text-gray-300">{transaction.type} #{transaction.id}</span>
-                                <span className="text-sm font-semibold text-gray-900 dark:text-gray-200">${transaction.amount}</span>
+                                <span className="text-sm font-semibold text-gray-900 dark:text-white">${transaction.amount}</span>
                             </div>
                         ))}
                     </div>
                 </div>
                 <div className="bg-white dark:bg-gray-800 rounded-lg shadow-md p-6">
-                    <h3 className="text-lg font-semibold text-gray-900 dark:text-gray-200 mb-4">Recent User Actions</h3>
+                    <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-4">Recent User Actions</h3>
                     <div className="space-y-3">
                         {dashboardData.recentActivities.recentUserActions.map((action, index) => (
                             <div key={index} className="flex justify-between items-center p-3 bg-gray-50 dark:bg-gray-700 rounded">
@@ -442,7 +441,7 @@ const Dashboard = ({ inventoryData = [], ordersData = [], userData = [] }) => {
 
                 {/* Quick Actions */}
                 <section className="mb-8">
-                <h2 className="text-2xl font-semibold text-gray-900 dark:text-gray-200 mb-4 flex items-center">
+                <h2 className="text-2xl font-semibold text-gray-900 dark:text-white mb-4 flex items-center">
                     <Zap className="w-6 h-6 mr-2 dark:text-gray-400" />
                     ⚡ Quick Actions
                 </h2>
