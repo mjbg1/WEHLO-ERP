@@ -909,10 +909,6 @@ const WeatherInventorySystem = () => {
                     <CashAdvanceForm />
                 )}
 
-                {activeTab === 'purchaseOrderForm' && (
-                    <PurchaseOrderForm />
-                )}
-
                 {activeTab === 'purchaseOrders' && (
                     <PurchaseOrders />
                 )}
