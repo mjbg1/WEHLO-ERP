@@ -1,8 +1,8 @@
 import React from 'react';
 import {
-    TrendingUp, TrendingDown, AlertTriangle,
-    MoreVertical
-} from 'lucide-react';
+    TrendingUp,
+    BarChart3,
+    Settings
 
 const WehloDashboard = ({ inventoryData }) => {
     // Sample static data for the dashboard
@@ -121,7 +121,7 @@ const WehloDashboard = ({ inventoryData }) => {
         };
 
         return (
-            <svg width={width} height={height} className="bg-white rounded shadow p-2">
+            <svg width={width} height={height} className="bg-white dark:bg-gray-700 rounded shadow p-2">
                 {/* Axes */}
                 <line x1={padding} y1={height - padding} x2={width - padding} y2={height - padding} stroke="#ccc" />
                 <line x1={padding} y1={padding} x2={padding} y2={height - padding} stroke="#ccc" />
@@ -135,11 +135,11 @@ const WehloDashboard = ({ inventoryData }) => {
 
                 {/* Legend */}
                 <rect x={width - 110} y={padding} width={10} height={10} fill="green" />
-                <text x={width - 95} y={padding + 10} fontSize="10">Operational</text>
+                <text x={width - 95} y={padding + 10} fontSize="10" className="text-gray-900 dark:text-gray-200">Operational</text>
                 <rect x={width - 110} y={padding + 15} width={10} height={10} fill="orange" />
-                <text x={width - 95} y={padding + 25} fontSize="10">Maintenance</text>
+                <text x={width - 95} y={padding + 25} fontSize="10" className="text-gray-900 dark:text-gray-200">Maintenance</text>
                 <rect x={width - 110} y={padding + 30} width={10} height={10} fill="red" />
-                <text x={width - 95} y={padding + 40} fontSize="10">Downtime</text>
+                <text x={width - 95} y={padding + 40} fontSize="10" className="text-gray-900 dark:text-gray-200">Downtime</text>
             </svg>
         );
     };
@@ -152,15 +152,15 @@ const WehloDashboard = ({ inventoryData }) => {
             <p className={`text-5xl font-extrabold ${valueClassName || 'text-[#FF8A65]'}`}>{value}</p>
             {description && <p className="text-lg text-gray-700 mt-2">{description}</p>}
             {alertCondition && alertMessage && (
-                <p className="text-red-700 font-semibold mt-2">{alertMessage}</p>
+                <p className="text-red-700 dark:text-red-400 font-semibold mt-2">{alertMessage}</p>
             )}
         </div>
     );
 
     return (
-        <div className="space-y-10 max-w-7xl mx-auto font-montserrat bg-gradient-to-b from-[#87CEEB] to-[#E0F7FA] p-8 rounded-xl shadow-lg">
+        <div className="space-y-10 max-w-7xl mx-auto font-montserrat bg-gradient-to-b from-[#87CEEB] to-[#E0F7FA] dark:from-gray-900 dark:to-gray-800 p-8 rounded-xl shadow-lg">
             {/* 1. Summary Stats */}
-            <section className="flex flex-col md:flex-row justify-between items-center space-y-8 md:space-y-0 md:space-x-8">
+            <section className="bg-white dark:bg-gray-800 p-8 rounded-lg shadow-md flex flex-col md:flex-row justify-between items-center space-y-8 md:space-y-0 md:space-x-8">
                 <SummaryCard
                     title="Total Active Assets"
                     value={summaryStats.totalActiveAssets}
@@ -188,7 +188,7 @@ const WehloDashboard = ({ inventoryData }) => {
             </section>
 
             {/* 2. Map Overview */}
-            <section className="bg-white p-8 rounded-lg shadow-md">
+            <section className="bg-white dark:bg-gray-800 p-8 rounded-lg shadow-md">
                 <h2 className="text-2xl font-semibold mb-6">Map Overview</h2>
                 <MapOverview />
                 <div className="mt-4 text-sm text-gray-500 space-y-1">
@@ -198,7 +198,7 @@ const WehloDashboard = ({ inventoryData }) => {
                 </div>
             </section>
             {/* 3. Alerts & Notifications */}
-            <section className="bg-white p-8 rounded-lg shadow-md">
+            <section className="bg-white dark:bg-gray-800 p-8 rounded-lg shadow-md">
                 <h2 className="text-2xl font-semibold mb-6">Alerts & Notifications</h2>
                 <div>
                     <h3 className="font-semibold mb-3">Urgent Alerts</h3>
@@ -216,7 +216,7 @@ const WehloDashboard = ({ inventoryData }) => {
             </section>
 
             {/* 4. Equipment Health Trends */}
-            <section className="bg-white p-8 rounded-lg shadow-md">
+            <section className="bg-white dark:bg-gray-800 p-8 rounded-lg shadow-md">
                 <h2 className="text-2xl font-semibold mb-6">Equipment Health Trends</h2>
                 <EquipmentHealthChart />
                 <div className="mt-6">
@@ -232,7 +232,7 @@ const WehloDashboard = ({ inventoryData }) => {
             </section>
 
             {/* 5. Maintenance Activity */}
-            <section className="bg-white p-8 rounded-lg shadow-md">
+            <section className="bg-white dark:bg-gray-800 p-8 rounded-lg shadow-md">
                 <h2 className="text-2xl font-semibold mb-6">Maintenance Activity</h2>
                 <table className="min-w-full divide-y divide-gray-200 border border-gray-300 rounded-lg shadow-md">
                     <thead className="bg-gradient-to-r from-blue-500 to-purple-600 text-white">
@@ -243,40 +243,40 @@ const WehloDashboard = ({ inventoryData }) => {
                             <th className="px-6 py-3 text-left text-xs font-semibold uppercase tracking-wider">Status</th>
                         </tr>
                     </thead>
-                    <tbody className="bg-white divide-y divide-gray-200">
+                    <tbody className="bg-white dark:bg-gray-800 divide-y divide-gray-200 dark:divide-gray-700">
                         {maintenanceActivity.recentWorkOrders.map((order, idx) => (
-                            <tr key={idx} className="hover:bg-gray-100 transition-colors duration-200">
-                                <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">{order.date}</td>
-                                <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">{order.assetId}</td>
-                                <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">{order.issue}</td>
-                                <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">{order.status}</td>
+                            <tr key={idx} className="hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors duration-200">
+                                <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900 dark:text-gray-200">{order.date}</td>
+                                <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900 dark:text-gray-200">{order.assetId}</td>
+                                <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900 dark:text-gray-200">{order.issue}</td>
+                                <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900 dark:text-gray-200">{order.status}</td>
                             </tr>
                         ))}
                     </tbody>
                 </table>
-                <p className="mt-2 text-sm text-gray-600">
+                <p className="mt-2 text-sm text-gray-600 dark:text-gray-400">
                     {`Avg. Repair Time: ${maintenanceActivity.avgRepairTime} days (Benchmark: <${maintenanceActivity.benchmarkRepairTime} days)`}
                 </p>
             </section>
 
             {/* 6. Inventory Highlights */}
-            <section className="bg-white p-8 rounded-lg shadow-md flex flex-col md:flex-row justify-between space-y-6 md:space-y-0 md:space-x-8">
+            <section className="bg-white dark:bg-gray-800 p-8 rounded-lg shadow-md flex flex-col md:flex-row justify-between space-y-6 md:space-y-0 md:space-x-8">
                 <div className="flex-1 text-center md:text-left">
-                    <h2 className="text-2xl font-semibold mb-3">Most Deployed Equipment</h2>
-                    <p>{inventoryHighlights.mostDeployedEquipment}</p>
+                    <h2 className="text-2xl font-semibold mb-3 text-gray-900 dark:text-gray-200">Most Deployed Equipment</h2>
+                    <p className="text-gray-700 dark:text-gray-300">{inventoryHighlights.mostDeployedEquipment}</p>
                 </div>
                 <div className="flex-1 text-center md:text-left">
-                    <h2 className="text-2xl font-semibold mb-3">Oldest Active Device</h2>
-                    <p>{inventoryHighlights.oldestActiveDevice}</p>
+                    <h2 className="text-2xl font-semibold mb-3 text-gray-900 dark:text-gray-200">Oldest Active Device</h2>
+                    <p className="text-gray-700 dark:text-gray-300">{inventoryHighlights.oldestActiveDevice}</p>
                 </div>
                 <div className="flex-1 text-center md:text-left">
-                    <h2 className="text-2xl font-semibold mb-3">Next Retirement Due</h2>
-                    <p>{inventoryHighlights.nextRetirementDue}</p>
+                    <h2 className="text-2xl font-semibold mb-3 text-gray-900 dark:text-gray-200">Next Retirement Due</h2>
+                    <p className="text-gray-700 dark:text-gray-300">{inventoryHighlights.nextRetirementDue}</p>
                 </div>
             </section>
 
             {/* 7. Quick Actions */}
-            <section className="bg-white p-8 rounded-lg shadow-md flex flex-wrap gap-6 justify-center md:justify-start">
+            <section className="bg-white dark:bg-gray-800 p-8 rounded-lg shadow-md flex flex-wrap gap-6 justify-center md:justify-start">
                 <button className="flex items-center space-x-3 bg-blue-600 hover:bg-blue-700 text-white px-6 py-3 rounded-lg shadow-md transition">
                     <TrendingUp className="w-6 h-6" />
                     <span className="text-lg font-semibold">Add New Asset</span>
