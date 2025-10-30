@@ -1,8 +1,8 @@
 import React from 'react';
 import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
 import './App.css';
-import MainLayout from './components/MainLayout';
-import Settings from './components/Settings';
+import MainLayout from './components/Main Menu/MainLayout';
+import Settings from './components/Settings/Settings';
 
 function App() {
     return (
