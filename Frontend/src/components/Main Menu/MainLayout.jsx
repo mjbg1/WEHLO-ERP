@@ -7,9 +7,19 @@ import {
 import Dashboard from '../Dashboard/Dashboard';
 import AssetManagement from '../Inventory/AssetManagement';
 import PurchaseOrders from '../Inventory/PurchaseOrders';
+import SuppliersManagement from '../Inventory/SuppliersManagement';
+import ItemCategories from '../Inventory/ItemCategories';
+import DisposalRecords from '../Inventory/DisposalRecords';
 import ReimbursementForm from '../Financial/ReimbursementForm';
 import LiquidationForm from '../Financial/LiquidationForm';
 import CashAdvanceForm from '../Financial/CashAdvanceForm';
+import Approvals from '../Financial/Approvals';
+import TicketsManagement from '../Maintenance/TicketsManagement';
+import RemoteDiagnostics from '../Maintenance/RemoteDiagnostics';
+import DecisionEngineAnalytics from '../Maintenance/DecisionEngineAnalytics';
+import RouteLogistics from '../Maintenance/RouteLogistics';
+import IoTIntegration from '../Maintenance/IoTIntegration';
+import MaintenanceReportsAnalytics from '../Maintenance/MaintenanceReportsAnalytics';
 import SettingsComponent from '../Settings/Settings';
 import UserManagement from '../Users/UserManagement';
 
@@ -21,34 +31,13 @@ const currentUser = {
 
 
 
-
-
-const SuppliersManagement = ({ isDarkTheme }) => (
-    <div className="space-y-4">
-        <h1 className={`text-3xl font-bold ${isDarkTheme ? 'text-white' : 'text-gray-900'}`}>Suppliers Management</h1>
-        <div className={`rounded-xl p-6 ${isDarkTheme ? 'bg-gray-800 text-white' : 'bg-white text-gray-900'}`}>
-            <p>Supplier management interface coming soon...</p>
-        </div>
-    </div>
-);
-
-
-
-
-
-
-
-
-
-
-
 const WeatherInventorySystem = () => {
-    const [activeTab, setActiveTab] = useState('dashboard');
+    const [activeTab, setActiveTab] = useState('iot-integration');
     const [sidebarMinimized, setSidebarMinimized] = useState(false);
     const [isDarkTheme, setIsDarkTheme] = useState(true);
     const [showNotifications, setShowNotifications] = useState(false);
     const [showSearch, setShowSearch] = useState(false);
-    const [expandedMenus, setExpandedMenus] = useState({});
+    const [expandedMenus, setExpandedMenus] = useState({ 'maintenance': true });
     const [showUserMenu, setShowUserMenu] = useState(false);
 
     // Toggle dark mode class on document element
@@ -80,8 +69,6 @@ const WeatherInventorySystem = () => {
                 { id: 'liquidation-form', label: 'Liquidation Form' },
                 { id: 'reimbursement-form', label: 'Reimbursement Form' },
                 { id: 'cash-advance', label: 'Cash Advance Requests' },
-                { id: 'financial-reports', label: 'Financial Reports' },
-                { id: 'fund-ledger', label: 'Fund Ledger' },
                 { id: 'approvals', label: 'Approvals' },
             ]
         },
@@ -89,6 +76,9 @@ const WeatherInventorySystem = () => {
             id: 'maintenance', label: 'Maintenance Management', icon: <Wrench size={20} />,
             items: [
                 { id: 'ticket-management', label: 'Ticket / Issue Management' },
+                { id: 'remote-diagnostics', label: 'Remote Diagnostics' },
+                { id: 'decision-engine-analytics', label: 'Decision Engine & Analytics' },
+                { id: 'route-logistics', label: 'Route & Logistics' },
                 { id: 'work-orders', label: 'Work Orders' },
                 { id: 'preventive-maintenance', label: 'Preventive Maintenance' },
                 { id: 'iot-integration', label: 'IoT Device Integration' },
@@ -296,8 +286,26 @@ const WeatherInventorySystem = () => {
                 return <ReimbursementForm isDarkTheme={isDarkTheme} />;
             case 'cash-advance':
                 return <CashAdvanceForm isDarkTheme={isDarkTheme} />;
+            case 'approvals':
+                return <Approvals isDarkTheme={isDarkTheme} />;
             case 'purchase-requests':
                 return <PurchaseOrders isDarkTheme={isDarkTheme} />;
+            case 'item-categories':
+                return <ItemCategories isDarkTheme={isDarkTheme} />;
+            case 'disposal-records':
+                return <DisposalRecords isDarkTheme={isDarkTheme} />;
+            case 'ticket-management':
+                return <TicketsManagement isDarkTheme={isDarkTheme} />;
+            case 'remote-diagnostics':
+                return <RemoteDiagnostics isDarkTheme={isDarkTheme} />;
+            case 'decision-engine-analytics':
+                return <DecisionEngineAnalytics isDarkTheme={isDarkTheme} />;
+            case 'route-logistics':
+                return <RouteLogistics isDarkTheme={isDarkTheme} />;
+            case 'iot-integration':
+                return <IoTIntegration isDarkTheme={isDarkTheme} />;
+            case 'maintenance-reports':
+                return <MaintenanceReportsAnalytics isDarkTheme={isDarkTheme} />;
             case 'user-management':
                 return <UserManagement isDarkTheme={isDarkTheme} />;
             case 'settings':

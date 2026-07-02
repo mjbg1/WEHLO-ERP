@@ -20,6 +20,8 @@ const Dashboard = ({ isDarkTheme }) => {
     const [selectedDevice, setSelectedDevice] = useState(null);
     const [currentTime, setCurrentTime] = useState(new Date());
     const [activeTab, setActiveTab] = useState('Inventory');
+    const [locationFilter, setLocationFilter] = useState('All');
+    const [dateFilter, setDateFilter] = useState('');
 
     useEffect(() => {
         const timer = setInterval(() => setCurrentTime(new Date()), 1000);
@@ -50,15 +52,6 @@ const Dashboard = ({ isDarkTheme }) => {
         { label: 'Generate Monthly Report', icon: <LayoutDashboard size={16} /> },
     ];
 
-    const systemOverview = [
-        { label: 'Total Active Items', value: '1,234', color: 'from-blue-500 to-blue-600', icon: <Package /> },
-        { label: 'Ongoing Work Orders', value: '18', color: 'from-orange-500 to-orange-600', icon: <Wrench /> },
-        { label: 'Pending Financial Requests', value: '7', color: 'from-purple-500 to-purple-600', icon: <DollarSign /> },
-        { label: 'Upcoming Preventive Maintenance', value: '5', color: 'from-green-500 to-green-600', icon: <Clock /> },
-        { label: 'Connected IoT Devices', value: '24/30', color: 'from-cyan-500 to-cyan-600', icon: <Wifi /> },
-        { label: 'Low Stock Alerts', value: '3', color: 'from-red-500 to-red-600', icon: <AlertTriangle /> },
-    ];
-
     const notifications = [
         { type: 'Inventory', message: '3 items below minimum stock level.', time: '5 mins ago' },
         { type: 'Maintenance', message: 'Preventive maintenance due for Weather Station WS-104.', time: '15 mins ago' },
@@ -75,6 +68,23 @@ const Dashboard = ({ isDarkTheme }) => {
         { id: 'TEMP-01', name: 'Temperature Sensor', location: 'Storage Room A', status: 'online', lat: 14.6005, lng: 120.9845 },
     ];
 
+    // Calculate weather station metrics
+    const totalActiveStations = iotDevices.filter(d => d.status === 'online').length;
+    const offlineStations = iotDevices.filter(d => d.status === 'offline').length;
+    const highPriorityAlerts = notifications.filter(n => n.type === 'Maintenance' || n.message.includes('offline') || n.message.includes('delayed')).length;
+
+    const systemOverview = [
+        { label: 'Total Active Items', value: '1,234', color: 'from-blue-500 to-blue-600', icon: <Package /> },
+        { label: 'Ongoing Work Orders', value: '18', color: 'from-orange-500 to-orange-600', icon: <Wrench /> },
+        { label: 'Pending Financial Requests', value: '7', color: 'from-purple-500 to-purple-600', icon: <DollarSign /> },
+        { label: 'Upcoming Preventive Maintenance', value: '5', color: 'from-green-500 to-green-600', icon: <Clock /> },
+        { label: 'Connected IoT Devices', value: '24/30', color: 'from-cyan-500 to-cyan-600', icon: <Wifi /> },
+        { label: 'Low Stock Alerts', value: '3', color: 'from-red-500 to-red-600', icon: <AlertTriangle /> },
+        { label: 'Total Active Stations', value: totalActiveStations.toString(), color: 'from-emerald-500 to-emerald-600', icon: <Wifi /> },
+        { label: 'Offline Stations', value: offlineStations.toString(), color: 'from-red-500 to-red-600', icon: <WifiOff /> },
+        { label: 'High-Priority Alerts', value: highPriorityAlerts.toString(), color: 'from-amber-500 to-amber-600', icon: <AlertTriangle /> },
+    ];
+
     const filteredNotifications = notificationFilter === 'All'
         ? notifications
         : notifications.filter(n => n.type === notificationFilter);
@@ -83,13 +93,13 @@ const Dashboard = ({ isDarkTheme }) => {
         ? iotDevices
         : iotDevices.filter(d => d.status === iotFilter.toLowerCase());
 
-    // Enhanced theme classes with better contrast and consistency
+    // Theme classes
     const themeClasses = {
         // Backgrounds
-        mainBg: isDarkTheme ? 'bg-gray-900' : 'bg-gray-100',
-        cardBg: isDarkTheme ? 'bg-gray-800' : 'bg-gray-100',
-        cardBgSecondary: isDarkTheme ? 'bg-slate-700/50' : 'bg-gray-100/80',
-        cardBgTertiary: isDarkTheme ? 'bg-slate-600/30' : 'bg-gray-200/60',
+        mainBg: isDarkTheme ? 'bg-gray-900' : 'bg-gray-50',
+        cardBg: isDarkTheme ? 'bg-gray-800' : 'bg-gray-50',
+        cardBgSecondary: isDarkTheme ? 'bg-gray-700/50' : 'bg-gray-50',
+        cardBgTertiary: isDarkTheme ? 'bg-gray-600/30' : 'bg-gray-200/60',
 
         // Text colors
         textPrimary: isDarkTheme ? 'text-white' : 'text-gray-900',
@@ -98,40 +108,51 @@ const Dashboard = ({ isDarkTheme }) => {
         textAccent: isDarkTheme ? 'text-blue-400' : 'text-blue-600',
 
         // Borders
-        border: isDarkTheme ? 'border-slate-700' : 'border-gray-200',
-        borderSecondary: isDarkTheme ? 'border-slate-600' : 'border-gray-300',
+        border: isDarkTheme ? 'border-gray-700' : 'border-gray-200',
+        borderSecondary: isDarkTheme ? 'border-gray-600' : 'border-gray-300',
 
         // Interactive states
-        hover: isDarkTheme ? 'hover:bg-slate-700' : 'hover:bg-gray-100',
-        hoverSecondary: isDarkTheme ? 'hover:bg-slate-600' : 'hover:bg-gray-200',
+        hover: isDarkTheme ? 'hover:bg-gray-700' : 'hover:bg-gray-50',
+        hoverSecondary: isDarkTheme ? 'hover:bg-gray-600' : 'hover:bg-gray-200',
 
-        // Buttons and interactive elements
-        buttonBg: isDarkTheme ? 'bg-slate-700' : 'bg-gray-200',
-        buttonHover: isDarkTheme ? 'hover:bg-slate-600' : 'hover:bg-gray-300',
+        // Buttons
+        buttonBg: isDarkTheme ? 'bg-gray-700' : 'bg-gray-200',
+        buttonHover: isDarkTheme ? 'hover:bg-gray-600' : 'hover:bg-gray-300',
         buttonText: isDarkTheme ? 'text-gray-200' : 'text-gray-700',
 
-        // Chart colors
-        gridStroke: isDarkTheme ? '#334155' : '#e5e7eb',
-        axisStroke: isDarkTheme ? '#94a3b8' : '#6b7280',
-        tooltipBg: isDarkTheme ? '#1e293b' : '#ffffff',
-        tooltipBorder: isDarkTheme ? '#334155' : '#d1d5db',
-        chartPrimary: isDarkTheme ? '#60a5fa' : '#3b82f6', // Blue
-        chartSecondary: isDarkTheme ? '#34d399' : '#10b981', // Green
-        chartTertiary: isDarkTheme ? '#fbbf24' : '#f59e0b', // Yellow/Orange
-        chartQuaternary: isDarkTheme ? '#a78bfa' : '#8b5cf6', // Purple
-        chartQuinary: isDarkTheme ? '#6366f1' : '#6366f1', // Indigo
+        // Charts
+        gridStroke: isDarkTheme ? '#374151' : '#e5e7eb',
+        axisStroke: isDarkTheme ? '#9ca3af' : '#6b7280',
+        tooltipBg: isDarkTheme ? 'bg-gray-800' : 'bg-white',
+        tooltipBorder: isDarkTheme ? 'border-gray-700' : 'border-gray-200',
+        tooltipText: isDarkTheme ? 'text-white' : 'text-gray-900',
 
-        // Special components
-        notificationBg: isDarkTheme ? 'bg-slate-700/50' : 'bg-blue-50/80',
-        alertBg: isDarkTheme ? 'from-red-900/30 to-red-800/20' : 'from-red-50 to-red-100',
-        alertBorder: isDarkTheme ? 'border-red-800/50' : 'border-red-200',
+        // Chart colors
+        chartPrimary: '#3b82f6',
+        chartSecondary: '#10b981',
+        chartTertiary: '#f59e0b',
+        chartQuaternary: '#8b5cf6',
+        chartQuinary: '#6366f1',
+
+        // Status colors
+        badgeInventory: isDarkTheme ? 'bg-blue-600' : 'bg-blue-500',
+        badgeMaintenance: isDarkTheme ? 'bg-orange-600' : 'bg-orange-500',
+        badgeFinancial: isDarkTheme ? 'bg-purple-600' : 'bg-purple-500',
+
+        // Filter states
+        activeNotificationFilter: isDarkTheme ? 'bg-blue-600' : 'bg-blue-500',
+        activeIotFilter: isDarkTheme ? 'bg-cyan-600' : 'bg-cyan-500',
+
+        // Alert colors
+        alertBg: isDarkTheme ? 'bg-red-900/30' : 'bg-red-50',
+        alertBorder: isDarkTheme ? 'border-red-800' : 'border-red-200',
     };
 
-    // Custom Tooltip component for charts with proper theming
+    // Custom Tooltip component
     const CustomTooltip = ({ active, payload, label }) => {
         if (active && payload && payload.length) {
             return (
-                <div className={`p-3 rounded-lg border shadow-lg backdrop-blur-sm ${themeClasses.tooltipBg} ${themeClasses.border} ${isDarkTheme ? 'text-white' : 'text-gray-900'}`}>
+                <div className={`p-3 rounded-lg border shadow-lg ${themeClasses.tooltipBg} ${themeClasses.tooltipBorder} ${themeClasses.tooltipText}`}>
                     <p className="font-semibold mb-1">{label}</p>
                     {payload.map((entry, index) => (
                         <p key={index} className="text-sm" style={{ color: entry.color }}>
@@ -147,7 +168,7 @@ const Dashboard = ({ isDarkTheme }) => {
         return null;
     };
 
-    // Custom Legend component for charts
+    // Custom Legend component
     const renderLegend = (props) => {
         const { payload } = props;
         return (
@@ -185,7 +206,7 @@ const Dashboard = ({ isDarkTheme }) => {
                 <div className="relative self-end sm:self-auto">
                     <button
                         onClick={() => setShowAddMenu(!showAddMenu)}
-                        className="flex items-center gap-2 bg-gradient-to-r from-blue-600 to-purple-600 text-white px-4 sm:px-6 py-2 sm:py-3 rounded-lg hover:shadow-lg transition-all shadow-md"
+                        className={`flex items-center gap-2 ${isDarkTheme ? 'bg-gradient-to-r from-blue-500 to-purple-500' : 'bg-gradient-to-r from-blue-600 to-purple-600'} text-white px-4 sm:px-6 py-2 sm:py-3 rounded-lg hover:shadow-lg transition-all shadow-md`}
                     >
                         <Plus size={20} />
                         <span className="font-semibold">Add New</span>
@@ -290,7 +311,7 @@ const Dashboard = ({ isDarkTheme }) => {
                                                 { name: 'Temperature Probes', usage: 112 },
                                                 { name: 'Wind Anemometers', usage: 98 },
                                                 { name: 'Data Loggers', usage: 87 }
-                                            ]} layout="vertical">
+                                            ]} layout="vertical" isAnimationActive={false}>
                                                 <CartesianGrid strokeDasharray="3 3" stroke={themeClasses.gridStroke} />
                                                 <XAxis type="number" stroke={themeClasses.axisStroke} />
                                                 <YAxis
@@ -318,7 +339,7 @@ const Dashboard = ({ isDarkTheme }) => {
                                                 { month: 'Aug', value: 2320 },
                                                 { month: 'Sep', value: 2400 },
                                                 { month: 'Oct', value: 2450 }
-                                            ]}>
+                                            ]} isAnimationActive={false}>
                                                 <CartesianGrid strokeDasharray="3 3" stroke={themeClasses.gridStroke} />
                                                 <XAxis dataKey="month" stroke={themeClasses.axisStroke} fontSize={12} />
                                                 <YAxis stroke={themeClasses.axisStroke} fontSize={12} />
@@ -361,6 +382,35 @@ const Dashboard = ({ isDarkTheme }) => {
                                 <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
                                     <div>
                                         <div className={`text-sm font-semibold ${themeClasses.textSecondary} mb-3`}>
+                                            Real-Time Uptime/Downtime Trends
+                                        </div>
+                                        <ResponsiveContainer width="100%" height={200}>
+                                            <LineChart data={[
+                                                { time: '00:00', uptime: 98.5 },
+                                                { time: '04:00', uptime: 97.8 },
+                                                { time: '08:00', uptime: 99.2 },
+                                                { time: '12:00', uptime: 96.5 },
+                                                { time: '16:00', uptime: 98.1 },
+                                                { time: '20:00', uptime: 97.9 }
+                                            ]} isAnimationActive={false}>
+                                                <CartesianGrid strokeDasharray="3 3" stroke={themeClasses.gridStroke} />
+                                                <XAxis dataKey="time" stroke={themeClasses.axisStroke} fontSize={12} />
+                                                <YAxis stroke={themeClasses.axisStroke} fontSize={12} domain={[95, 100]} />
+                                                <Tooltip content={<CustomTooltip />} />
+                                                <Line
+                                                    type="monotone"
+                                                    dataKey="uptime"
+                                                    stroke={themeClasses.chartSecondary}
+                                                    strokeWidth={2}
+                                                    dot={{ fill: themeClasses.chartSecondary, strokeWidth: 2 }}
+                                                    activeDot={{ r: 6, fill: themeClasses.chartSecondary }}
+                                                />
+                                            </LineChart>
+                                        </ResponsiveContainer>
+                                    </div>
+
+                                    <div>
+                                        <div className={`text-sm font-semibold ${themeClasses.textSecondary} mb-3`}>
                                             Preventive vs Corrective
                                         </div>
                                         <ResponsiveContainer width="100%" height={200}>
@@ -377,6 +427,7 @@ const Dashboard = ({ isDarkTheme }) => {
                                                     outerRadius={80}
                                                     fill="#8884d8"
                                                     dataKey="value"
+                                                    isAnimationActive={false}
                                                 >
                                                     <Cell fill={themeClasses.chartSecondary} />
                                                     <Cell fill={themeClasses.chartTertiary} />
@@ -384,35 +435,6 @@ const Dashboard = ({ isDarkTheme }) => {
                                                 <Tooltip content={<CustomTooltip />} />
                                                 <Legend content={renderLegend} />
                                             </PieChart>
-                                        </ResponsiveContainer>
-                                    </div>
-
-                                    <div>
-                                        <div className={`text-sm font-semibold ${themeClasses.textSecondary} mb-3`}>
-                                            MTTR Trend (Hours)
-                                        </div>
-                                        <ResponsiveContainer width="100%" height={200}>
-                                            <LineChart data={[
-                                                { month: 'May', mttr: 5.2 },
-                                                { month: 'Jun', mttr: 4.8 },
-                                                { month: 'Jul', mttr: 4.5 },
-                                                { month: 'Aug', mttr: 4.3 },
-                                                { month: 'Sep', mttr: 4.1 },
-                                                { month: 'Oct', mttr: 4.2 }
-                                            ]}>
-                                                <CartesianGrid strokeDasharray="3 3" stroke={themeClasses.gridStroke} />
-                                                <XAxis dataKey="month" stroke={themeClasses.axisStroke} fontSize={12} />
-                                                <YAxis stroke={themeClasses.axisStroke} fontSize={12} />
-                                                <Tooltip content={<CustomTooltip />} />
-                                                <Line
-                                                    type="monotone"
-                                                    dataKey="mttr"
-                                                    stroke={themeClasses.chartTertiary}
-                                                    strokeWidth={2}
-                                                    dot={{ fill: themeClasses.chartTertiary, strokeWidth: 2 }}
-                                                    activeDot={{ r: 6, fill: themeClasses.chartTertiary }}
-                                                />
-                                            </LineChart>
                                         </ResponsiveContainer>
                                     </div>
                                 </div>
@@ -454,14 +476,14 @@ const Dashboard = ({ isDarkTheme }) => {
                                                 { month: 'Aug', expenses: 148, budget: 150 },
                                                 { month: 'Sep', expenses: 140, budget: 150 },
                                                 { month: 'Oct', expenses: 145, budget: 150 }
-                                            ]}>
+                                            ]} isAnimationActive={false}>
                                                 <CartesianGrid strokeDasharray="3 3" stroke={themeClasses.gridStroke} />
                                                 <XAxis dataKey="month" stroke={themeClasses.axisStroke} fontSize={12} />
                                                 <YAxis stroke={themeClasses.axisStroke} fontSize={12} />
                                                 <Tooltip content={<CustomTooltip />} />
                                                 <Legend content={renderLegend} />
-                                                <Bar dataKey="expenses" fill="#8b5cf6" name="Expenses" radius={[2, 2, 0, 0]} />
-                                                <Bar dataKey="budget" fill="#6366f1" name="Budget" radius={[2, 2, 0, 0]} />
+                                                <Bar dataKey="expenses" fill={themeClasses.chartQuaternary} name="Expenses" radius={[2, 2, 0, 0]} />
+                                                <Bar dataKey="budget" fill={themeClasses.chartQuinary} name="Budget" radius={[2, 2, 0, 0]} />
                                             </BarChart>
                                         </ResponsiveContainer>
                                     </div>
@@ -478,7 +500,7 @@ const Dashboard = ({ isDarkTheme }) => {
                                                 { month: 'Aug', rate: 91 },
                                                 { month: 'Sep', rate: 89 },
                                                 { month: 'Oct', rate: 92 }
-                                            ]}>
+                                            ]} isAnimationActive={false}>
                                                 <CartesianGrid strokeDasharray="3 3" stroke={themeClasses.gridStroke} />
                                                 <XAxis dataKey="month" stroke={themeClasses.axisStroke} fontSize={12} />
                                                 <YAxis stroke={themeClasses.axisStroke} domain={[80, 100]} fontSize={12} />
@@ -516,7 +538,7 @@ const Dashboard = ({ isDarkTheme }) => {
                                     key={filter}
                                     onClick={() => setNotificationFilter(filter)}
                                     className={`px-3 py-1 rounded-lg text-sm transition-all ${notificationFilter === filter
-                                        ? 'bg-blue-600 text-white shadow-sm'
+                                        ? `${themeClasses.activeNotificationFilter} text-white shadow-sm`
                                         : `${themeClasses.cardBgTertiary} ${themeClasses.textSecondary} ${themeClasses.hoverSecondary}`
                                         }`}
                                 >
@@ -534,9 +556,9 @@ const Dashboard = ({ isDarkTheme }) => {
                                 <div className="flex justify-between items-start">
                                     <div className="flex-1">
                                         <div className="flex flex-wrap items-center gap-2 mb-1">
-                                            <span className={`px-2 py-0.5 rounded text-xs font-semibold ${notif.type === 'Inventory' ? 'bg-blue-600' :
-                                                notif.type === 'Maintenance' ? 'bg-orange-600' :
-                                                    'bg-purple-600'
+                                            <span className={`px-2 py-0.5 rounded text-xs font-semibold ${notif.type === 'Inventory' ? themeClasses.badgeInventory :
+                                                notif.type === 'Maintenance' ? themeClasses.badgeMaintenance :
+                                                    themeClasses.badgeFinancial
                                                 } text-white`}>
                                                 {notif.type}
                                             </span>
@@ -551,7 +573,7 @@ const Dashboard = ({ isDarkTheme }) => {
                 </div>
 
                 {/* Missing Items Alert */}
-                <div className={`bg-gradient-to-br rounded-xl p-4 sm:p-6 shadow-lg border transition-colors ${themeClasses.alertBg} ${themeClasses.alertBorder}`}>
+                <div className={`rounded-xl p-4 sm:p-6 shadow-lg border transition-colors ${themeClasses.alertBg} ${themeClasses.alertBorder}`}>
                     <h3 className={`text-lg sm:text-xl font-bold ${themeClasses.textPrimary} mb-4 flex items-center gap-2 transition-colors`}>
                         <AlertTriangle className="text-red-400" size={24} />
                         Missing Items Alert
@@ -560,7 +582,7 @@ const Dashboard = ({ isDarkTheme }) => {
                     <p className={`${themeClasses.textSecondary} text-sm mb-4`}>
                         Items with discrepancy between physical count and digital record
                     </p>
-                    <button className={`w-full bg-red-600 hover:bg-red-700 text-white py-2 rounded-lg transition-colors shadow-sm ${isDarkTheme ? 'shadow-red-900/50' : 'shadow-red-300/50'}`}>
+                    <button className={`w-full bg-red-600 hover:bg-red-700 text-white py-2 rounded-lg transition-colors shadow-sm`}>
                         View Details
                     </button>
                 </div>
@@ -579,7 +601,7 @@ const Dashboard = ({ isDarkTheme }) => {
                                 key={filter}
                                 onClick={() => setIotFilter(filter)}
                                 className={`px-3 py-1 rounded-lg text-sm transition-all capitalize ${iotFilter === filter
-                                    ? 'bg-cyan-600 text-white shadow-sm'
+                                    ? `${themeClasses.activeIotFilter} text-white shadow-sm`
                                     : `${themeClasses.cardBgTertiary} ${themeClasses.textSecondary} ${themeClasses.hoverSecondary}`
                                     }`}
                             >

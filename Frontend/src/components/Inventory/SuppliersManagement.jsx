@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { Plus, Edit, Trash2, Search, X, MapPin, Tag, AlertCircle } from 'lucide-react';
 
-const SuppliersManagement = () => {
+const SuppliersManagement = ({ isDarkTheme }) => {
     const [suppliers, setSuppliers] = useState([]);
     const [searchTerm, setSearchTerm] = useState('');
     const [showModal, setShowModal] = useState(false);
@@ -141,41 +141,41 @@ const SuppliersManagement = () => {
     };
 
     return (
-        <div className="min-h-screen bg-gray-50 p-6">
+        <div className={`min-h-screen p-6 ${isDarkTheme ? 'bg-slate-950' : 'bg-gray-50'}`}>
             <div className="max-w-7xl mx-auto">
                 {/* Header */}
                 <div className="mb-8">
-                    <h1 className="text-3xl font-bold text-gray-900 mb-2">Suppliers Management</h1>
-                    <p className="text-gray-600">Manage your suppliers and their information</p>
+                    <h1 className={`text-3xl font-bold mb-2 ${isDarkTheme ? 'text-white' : 'text-gray-900'}`}>Suppliers Management</h1>
+                    <p className={`${isDarkTheme ? 'text-gray-400' : 'text-gray-600'}`}>Manage your suppliers and their information</p>
                 </div>
 
                 {/* Stats Cards */}
                 <div className="flex flex-row gap-4 mb-6">
-                    <div className="bg-white p-4 rounded-lg border border-gray-200 shadow-sm flex items-center justify-between flex-1">
+                    <div className={`${isDarkTheme ? 'bg-slate-800 border-slate-700' : 'bg-white border-gray-200'} p-4 rounded-lg border shadow-sm flex items-center justify-between flex-1`}>
                         <div>
-                            <p className="text-sm text-gray-600">Total Suppliers</p>
-                            <p className="text-2xl font-bold text-gray-900">{stats.total}</p>
+                            <p className={`text-sm ${isDarkTheme ? 'text-gray-400' : 'text-gray-600'}`}>Total Suppliers</p>
+                            <p className={`text-2xl font-bold ${isDarkTheme ? 'text-white' : 'text-gray-900'}`}>{stats.total}</p>
                         </div>
-                        <div className="bg-blue-100 p-3 rounded-lg">
-                            <Tag className="w-6 h-6 text-blue-600" />
+                        <div className={`${isDarkTheme ? 'bg-blue-900' : 'bg-blue-100'} p-3 rounded-lg`}>
+                            <Tag className={`w-6 h-6 ${isDarkTheme ? 'text-blue-400' : 'text-blue-600'}`} />
                         </div>
                     </div>
-                    <div className="bg-white p-4 rounded-lg border border-gray-200 shadow-sm flex items-center justify-between flex-1">
+                    <div className={`${isDarkTheme ? 'bg-slate-800 border-slate-700' : 'bg-white border-gray-200'} p-4 rounded-lg border shadow-sm flex items-center justify-between flex-1`}>
                         <div>
-                            <p className="text-sm text-gray-600">Active</p>
-                            <p className="text-2xl font-bold text-green-600">{stats.active}</p>
+                            <p className={`text-sm ${isDarkTheme ? 'text-gray-400' : 'text-gray-600'}`}>Active</p>
+                            <p className={`text-2xl font-bold ${isDarkTheme ? 'text-green-400' : 'text-green-600'}`}>{stats.active}</p>
                         </div>
-                        <div className="bg-green-100 p-3 rounded-lg">
-                            <AlertCircle className="w-6 h-6 text-green-600" />
+                        <div className={`${isDarkTheme ? 'bg-green-900' : 'bg-green-100'} p-3 rounded-lg`}>
+                            <AlertCircle className={`w-6 h-6 ${isDarkTheme ? 'text-green-400' : 'text-green-600'}`} />
                         </div>
                     </div>
-                    <div className="bg-white p-4 rounded-lg border border-gray-200 shadow-sm flex items-center justify-between flex-1">
+                    <div className={`${isDarkTheme ? 'bg-slate-800 border-slate-700' : 'bg-white border-gray-200'} p-4 rounded-lg border shadow-sm flex items-center justify-between flex-1`}>
                         <div>
-                            <p className="text-sm text-gray-600">Inactive</p>
-                            <p className="text-2xl font-bold text-red-600">{stats.inactive}</p>
+                            <p className={`text-sm ${isDarkTheme ? 'text-gray-400' : 'text-gray-600'}`}>Inactive</p>
+                            <p className={`text-2xl font-bold ${isDarkTheme ? 'text-red-400' : 'text-red-600'}`}>{stats.inactive}</p>
                         </div>
-                        <div className="bg-red-100 p-3 rounded-lg">
-                            <AlertCircle className="w-6 h-6 text-red-600" />
+                        <div className={`${isDarkTheme ? 'bg-red-900' : 'bg-red-100'} p-3 rounded-lg`}>
+                            <AlertCircle className={`w-6 h-6 ${isDarkTheme ? 'text-red-400' : 'text-red-600'}`} />
                         </div>
                     </div>
                 </div>
@@ -183,19 +183,19 @@ const SuppliersManagement = () => {
                 {/* Search and Filter Bar */}
                 <div className="mb-6 flex flex-col sm:flex-row gap-4">
                     <div className="relative flex-1">
-                        <Search className="w-5 h-5 text-gray-400 absolute left-3 top-1/2 transform -translate-y-1/2" />
+                        <Search className={`w-5 h-5 absolute left-3 top-1/2 transform -translate-y-1/2 ${isDarkTheme ? 'text-gray-500' : 'text-gray-400'}`} />
                         <input
                             type="text"
                             placeholder="Search suppliers by name, code, city, or country..."
                             value={searchTerm}
                             onChange={(e) => setSearchTerm(e.target.value)}
-                            className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                            className={`w-full pl-10 pr-4 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 ${isDarkTheme ? 'bg-slate-800 border-slate-600 text-white placeholder-gray-400' : 'border-gray-300 bg-white text-gray-900'}`}
                         />
                     </div>
                     <select
                         value={filterStatus}
                         onChange={(e) => setFilterStatus(e.target.value)}
-                        className="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                        className={`px-4 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 ${isDarkTheme ? 'bg-slate-800 border-slate-600 text-white' : 'border-gray-300 bg-white text-gray-900'}`}
                     >
                         <option value="all">All Status</option>
                         <option value="active">Active</option>
@@ -211,42 +211,42 @@ const SuppliersManagement = () => {
                 </div>
 
                 {/* Suppliers Table */}
-                <div className="bg-white border border-gray-200 rounded-lg overflow-hidden shadow-sm">
+                <div className={`${isDarkTheme ? 'bg-slate-800 border-slate-700' : 'bg-white border-gray-200'} border rounded-lg overflow-hidden shadow-sm`}>
                     <div className="overflow-x-auto">
                         <table className="w-full">
-                            <thead className="bg-gray-50 border-b border-gray-200">
+                            <thead className={`${isDarkTheme ? 'bg-slate-700 border-slate-600' : 'bg-gray-50 border-gray-200'}`}>
                                 <tr>
-                                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Name</th>
-                                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Code</th>
-                                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Contact Person</th>
-                                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Phone</th>
-                                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Email</th>
-                                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Location</th>
-                                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Status</th>
-                                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Actions</th>
+                                    <th className={`px-6 py-3 text-left text-xs font-medium uppercase tracking-wider ${isDarkTheme ? 'text-gray-300' : 'text-gray-500'}`}>Name</th>
+                                    <th className={`px-6 py-3 text-left text-xs font-medium uppercase tracking-wider ${isDarkTheme ? 'text-gray-300' : 'text-gray-500'}`}>Code</th>
+                                    <th className={`px-6 py-3 text-left text-xs font-medium uppercase tracking-wider ${isDarkTheme ? 'text-gray-300' : 'text-gray-500'}`}>Contact Person</th>
+                                    <th className={`px-6 py-3 text-left text-xs font-medium uppercase tracking-wider ${isDarkTheme ? 'text-gray-300' : 'text-gray-500'}`}>Phone</th>
+                                    <th className={`px-6 py-3 text-left text-xs font-medium uppercase tracking-wider ${isDarkTheme ? 'text-gray-300' : 'text-gray-500'}`}>Email</th>
+                                    <th className={`px-6 py-3 text-left text-xs font-medium uppercase tracking-wider ${isDarkTheme ? 'text-gray-300' : 'text-gray-500'}`}>Location</th>
+                                    <th className={`px-6 py-3 text-left text-xs font-medium uppercase tracking-wider ${isDarkTheme ? 'text-gray-300' : 'text-gray-500'}`}>Status</th>
+                                    <th className={`px-6 py-3 text-left text-xs font-medium uppercase tracking-wider ${isDarkTheme ? 'text-gray-300' : 'text-gray-500'}`}>Actions</th>
                                 </tr>
                             </thead>
-                            <tbody className="bg-white divide-y divide-gray-200">
+                            <tbody className={`${isDarkTheme ? 'bg-slate-800 divide-slate-700' : 'bg-white divide-gray-200'} divide-y`}>
                                 {filteredSuppliers.map((supplier) => (
-                                    <tr key={supplier.id} className="hover:bg-gray-50 transition-colors">
+                                    <tr key={supplier.id} className={`${isDarkTheme ? 'hover:bg-slate-700' : 'hover:bg-gray-50'} transition-colors`}>
                                         <td className="px-6 py-4 whitespace-nowrap">
-                                            <div className="text-sm font-medium text-gray-900">{supplier.name}</div>
+                                            <div className={`text-sm font-medium ${isDarkTheme ? 'text-white' : 'text-gray-900'}`}>{supplier.name}</div>
                                         </td>
-                                        <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-600">
+                                        <td className={`px-6 py-4 whitespace-nowrap text-sm ${isDarkTheme ? 'text-gray-300' : 'text-gray-600'}`}>
                                             {supplier.code}
                                         </td>
-                                        <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-600">
+                                        <td className={`px-6 py-4 whitespace-nowrap text-sm ${isDarkTheme ? 'text-gray-300' : 'text-gray-600'}`}>
                                             {supplier.contact_person}
                                         </td>
-                                        <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-600">
+                                        <td className={`px-6 py-4 whitespace-nowrap text-sm ${isDarkTheme ? 'text-gray-300' : 'text-gray-600'}`}>
                                             {supplier.phone}
                                         </td>
-                                        <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-600">
+                                        <td className={`px-6 py-4 whitespace-nowrap text-sm ${isDarkTheme ? 'text-gray-300' : 'text-gray-600'}`}>
                                             {supplier.email}
                                         </td>
-                                        <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-600">
+                                        <td className={`px-6 py-4 whitespace-nowrap text-sm ${isDarkTheme ? 'text-gray-300' : 'text-gray-600'}`}>
                                             <div className="flex items-center">
-                                                <MapPin className="w-3 h-3 mr-1 text-gray-400" />
+                                                <MapPin className={`w-3 h-3 mr-1 ${isDarkTheme ? 'text-gray-500' : 'text-gray-400'}`} />
                                                 {supplier.city}, {supplier.country}
                                             </div>
                                         </td>
@@ -255,7 +255,7 @@ const SuppliersManagement = () => {
                                                 {supplier.status}
                                             </span>
                                         </td>
-                                        <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
+                                        <td className={`px-6 py-4 whitespace-nowrap text-sm ${isDarkTheme ? 'text-white' : 'text-gray-900'}`}>
                                             <div className="flex items-center space-x-3">
                                                 <button
                                                     onClick={() => handleEdit(supplier)}
@@ -281,11 +281,11 @@ const SuppliersManagement = () => {
                         {/* Empty State */}
                         {filteredSuppliers.length === 0 && (
                             <div className="text-center py-12">
-                                <div className="text-gray-400 mb-4">
+                                <div className={`mb-4 ${isDarkTheme ? 'text-gray-500' : 'text-gray-400'}`}>
                                     <Search className="w-12 h-12 mx-auto" />
                                 </div>
-                                <p className="text-gray-500 text-lg font-medium">No suppliers found</p>
-                                <p className="text-gray-400 mt-2">
+                                <p className={`text-lg font-medium ${isDarkTheme ? 'text-gray-300' : 'text-gray-500'}`}>No suppliers found</p>
+                                <p className={`mt-2 ${isDarkTheme ? 'text-gray-500' : 'text-gray-400'}`}>
                                     {searchTerm ? 'Try adjusting your search terms' : 'Get started by adding your first supplier'}
                                 </p>
                             </div>

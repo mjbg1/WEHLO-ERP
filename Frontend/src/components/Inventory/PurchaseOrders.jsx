@@ -1,10 +1,11 @@
 import React, { useState, useEffect } from 'react';
-import { Plus, Download, Eye, FileText, Search } from 'lucide-react';
-
+import { Plus, Download, Eye, FileText, Search, X } from 'lucide-react';
 const PurchaseOrders = ({ isDarkTheme }) => {
     const [purchaseOrders, setPurchaseOrders] = useState([]);
     const [searchTerm, setSearchTerm] = useState('');
     const [isModalOpen, setIsModalOpen] = useState(false);
+    const [showReportModal, setShowReportModal] = useState(false);
+    const [reportContent, setReportContent] = useState('');
     const [formData, setFormData] = useState({
         orderNumber: '',
         date: '',
@@ -58,8 +59,28 @@ const PurchaseOrders = ({ isDarkTheme }) => {
     }, []);
 
     const handleGenerateReport = (order) => {
-        alert(`Generating report for order ${order.orderNumber}`);
-        // Implement report generation logic here
+        // Create a detailed report for the purchase order
+        const reportContent = `
+Purchase Order Report
+===================
+
+Order Details:
+- Order Number: ${order.orderNumber}
+- Date: ${order.date}
+- Supplier: ${order.supplier}
+- Status: ${order.status}
+- Total Amount: $${order.totalAmount.toLocaleString()}
+
+Report Generated: ${new Date().toLocaleString()}
+
+This is a detailed report for the purchase order ${order.orderNumber}.
+It includes all relevant information about the order, supplier details,
+and current status.
+        `;
+
+        // Set report content and show modal instead of downloading
+        setReportContent(reportContent.trim());
+        setShowReportModal(true);
     };
 
     const filteredPurchaseOrders = purchaseOrders.filter(order =>
@@ -148,6 +169,56 @@ const PurchaseOrders = ({ isDarkTheme }) => {
                     </table>
                 </div>
             </div>
+
+            {/* Report Modal */}
+            {showReportModal && (
+                <div className="fixed inset-0 bg-gray-600 dark:bg-black bg-opacity-50 dark:bg-opacity-70 overflow-y-auto h-full w-full z-50">
+                    <div className="relative top-20 mx-auto p-5 border border-gray-300 dark:border-gray-700 w-full max-w-2xl shadow-lg rounded-md bg-white dark:bg-gray-900">
+                        <div className="mt-3">
+                            <div className="flex justify-between items-center mb-4">
+                                <h3 className="text-lg font-medium text-gray-900 dark:text-white">Purchase Order Report</h3>
+                                <button
+                                    onClick={() => setShowReportModal(false)}
+                                    className="text-gray-400 hover:text-gray-600 dark:hover:text-gray-200"
+                                >
+                                    <X className="w-6 h-6" />
+                                </button>
+                            </div>
+
+                            <div className="bg-gray-50 dark:bg-gray-800 p-4 rounded-lg border">
+                                <pre className="whitespace-pre-wrap text-sm text-gray-900 dark:text-gray-200 font-mono">
+                                    {reportContent}
+                                </pre>
+                            </div>
+
+                            <div className="flex justify-end space-x-3 pt-4">
+                                <button
+                                    onClick={() => setShowReportModal(false)}
+                                    className="px-4 py-2 text-sm font-medium text-gray-700 dark:text-gray-300 bg-gray-100 dark:bg-gray-700 border border-gray-300 dark:border-gray-600 rounded-md hover:bg-gray-200 dark:hover:bg-gray-600"
+                                >
+                                    Close
+                                </button>
+                                <button
+                                    onClick={() => {
+                                        const blob = new Blob([reportContent], { type: 'text/plain' });
+                                        const url = URL.createObjectURL(blob);
+                                        const a = document.createElement('a');
+                                        a.href = url;
+                                        a.download = `Purchase_Order_Report.txt`;
+                                        document.body.appendChild(a);
+                                        a.click();
+                                        document.body.removeChild(a);
+                                        URL.revokeObjectURL(url);
+                                    }}
+                                    className="px-4 py-2 text-sm font-medium text-white bg-blue-600 border border-transparent rounded-md hover:bg-blue-700"
+                                >
+                                    Download
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            )}
         </div>
     );
 };
